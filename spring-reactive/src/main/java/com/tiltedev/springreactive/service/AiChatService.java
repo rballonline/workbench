@@ -63,9 +63,11 @@ public class AiChatService {
                     AssistantTools.TOOL_INVOKED_KEY, toolInvoked))
             .stream()
             .content()
-            .map(chunk -> ServerSentEvent.builder(repairToolSeam(chunk, toolInvoked, lastEmittedChar))
-                .event("token")
-                .build());
+            .map(
+                chunk ->
+                    ServerSentEvent.builder(repairToolSeam(chunk, toolInvoked, lastEmittedChar))
+                        .event("token")
+                        .build());
 
     Flux<ServerSentEvent<String>> confirmations =
         Flux.defer(
@@ -91,11 +93,11 @@ public class AiChatService {
   }
 
   /**
-   * Anthropic starts a fresh generation turn after a tool call, and its first chunk sometimes
-   * omits the space that would normally join it to the sentence fragment streamed before the
-   * call - see {@link AssistantTools#TOOL_INVOKED_KEY}. Only repair the seam right after a tool
-   * ran; mid-word chunk splits within one continuous generation never cross a tool call, so
-   * there's no ambiguity between "needs a space" and "resumes the same word".
+   * Anthropic starts a fresh generation turn after a tool call, and its first chunk sometimes omits
+   * the space that would normally join it to the sentence fragment streamed before the call - see
+   * {@link AssistantTools#TOOL_INVOKED_KEY}. Only repair the seam right after a tool ran; mid-word
+   * chunk splits within one continuous generation never cross a tool call, so there's no ambiguity
+   * between "needs a space" and "resumes the same word".
    */
   private String repairToolSeam(
       String chunk, AtomicBoolean toolInvoked, AtomicReference<Character> lastEmittedChar) {

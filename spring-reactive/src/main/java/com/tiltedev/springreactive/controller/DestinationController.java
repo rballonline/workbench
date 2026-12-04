@@ -2,6 +2,8 @@ package com.tiltedev.springreactive.controller;
 
 import com.tiltedev.springreactive.dto.request.AddDestinationRequest;
 import com.tiltedev.springreactive.dto.response.DestinationResponse;
+import com.tiltedev.springreactive.security.Permission;
+import com.tiltedev.springreactive.security.RequirePermission;
 import com.tiltedev.springreactive.service.DestinationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,22 +24,26 @@ public class DestinationController {
   private final DestinationService service;
 
   @GetMapping
+  @RequirePermission(permission = Permission.DESTINATION_READ)
   public Flux<DestinationResponse> findAll() {
     return service.findAll();
   }
 
   @GetMapping("/{id}")
+  @RequirePermission(permission = Permission.DESTINATION_READ)
   public Mono<DestinationResponse> findById(@PathVariable Long id) {
     return service.findById(id);
   }
 
   @PostMapping
+  @RequirePermission(permission = Permission.DESTINATION_WRITE)
   @ResponseStatus(HttpStatus.CREATED)
   public Mono<DestinationResponse> create(@RequestBody @Valid AddDestinationRequest request) {
     return service.create(request);
   }
 
   @DeleteMapping("/{id}")
+  @RequirePermission(permission = Permission.DESTINATION_DELETE)
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public Mono<Void> delete(@PathVariable Long id) {
     return service.delete(id);

@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.support.WebExchangeBindException;
@@ -29,6 +30,16 @@ public class GlobalExceptionHandler {
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
     detail.setProperty("errors", fieldErrors);
     return Mono.just(detail);
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  Mono<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
+    return Mono.just(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Access denied"));
+  }
+
+  @ExceptionHandler(ApiBadRequestException.class)
+  public Mono<ProblemDetail> handleBadRequest(ApiBadRequestException ex) {
+    return Mono.just(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage()));
   }
 
   @ExceptionHandler(ApiNotFoundException.class)

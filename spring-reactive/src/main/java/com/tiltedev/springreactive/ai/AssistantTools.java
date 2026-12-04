@@ -37,9 +37,9 @@ public class AssistantTools {
 
   /**
    * Anthropic resumes generation with a fresh API turn after a tool call, and the resumed text
-   * sometimes drops the space that would normally join it to the sentence fragment streamed
-   * before the call. {@link com.tiltedev.springreactive.service.AiChatService} watches this flag
-   * to know when a tool ran since the last streamed chunk, so it can repair the seam.
+   * sometimes drops the space that would normally join it to the sentence fragment streamed before
+   * the call. {@link com.tiltedev.springreactive.service.AiChatService} watches this flag to know
+   * when a tool ran since the last streamed chunk, so it can repair the seam.
    */
   public static final String TOOL_INVOKED_KEY = "toolInvoked";
 
