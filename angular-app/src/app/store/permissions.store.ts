@@ -26,25 +26,29 @@ export class PermissionsStore {
 
   async toggleUserRole(user: AdminUser, role: string): Promise<void> {
     const roles = user.roles.includes(role) ? user.roles.filter(r => r !== role) : [...user.roles, role];
-    await this.run(() => this.api.setUserRoles(user.id, roles));
-    await this.load();
+    if (await this.run(() => this.api.setUserRoles(user.id, roles))) {
+      await this.load();
+    }
   }
 
   async toggleRolePermission(role: AdminRole, permission: Permission): Promise<void> {
     const permissions = role.permissions.includes(permission)
       ? role.permissions.filter(p => p !== permission)
       : [...role.permissions, permission];
-    await this.run(() => this.api.setRolePermissions(role.name, permissions));
-    await this.load();
-    await this.userStore.loadMe();
+    if (await this.run(() => this.api.setRolePermissions(role.name, permissions))) {
+      await this.load();
+      await this.userStore.loadMe();
+    }
   }
 
-  private async run(action: () => Promise<unknown>): Promise<void> {
+  private async run(action: () => Promise<unknown>): Promise<boolean> {
     this._error.set(null);
     try {
       await action();
+      return true;
     } catch (error) {
       this._error.set(this.api.classifyError(error));
+      return false;
     }
   }
 }
