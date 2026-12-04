@@ -44,3 +44,24 @@ docker compose -f docker-compose.spring-reactive-vue.yml up --build
 - Backend API (Spring): http://localhost:8080
 
 Note: changes to source code aren't picked up automatically here - rerun with `--build` after editing backend or frontend code.
+
+## Tests and coverage
+
+| Project | Runner | Command |
+| --- | --- | --- |
+| `spring-reactive` | JUnit 5 + JaCoCo | `./gradlew test` (unit), `./gradlew integrationTest` (Testcontainers, needs Docker) |
+| `vue-app` | Vitest + Vue Test Utils | `npm test` |
+| `angular-app` | Vitest via Analog's Angular plugin | `npm test` |
+
+To run everything with coverage and refresh the in-app **Test coverage** page (both front ends have one):
+
+```bash
+scripts/coverage.sh
+```
+
+This runs the backend unit and integration tests, both front-end suites, and writes `coverage-summary.json` for the pages to read.
+The file is generated and git-ignored, so the page shows a hint until you run the script. HTML reports are in
+`spring-reactive/build/reports/jacoco/jacocoFullReport/html`, `vue-app/coverage/` and `angular-app/coverage/`.
+
+Angular 19 has no built-in Vitest support (it arrives as the CLI default in 21), so `angular-app` uses `@analogjs/vite-plugin-angular`.
+Upgrading Angular would let it drop that plugin.
