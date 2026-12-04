@@ -6,3 +6,5 @@ dist
 src/auto-imports.d.ts
 src/components.d.ts
 vite.config.d.mts
+coverage
+public/coverage-summary.json

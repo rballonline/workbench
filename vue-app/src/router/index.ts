@@ -46,6 +46,11 @@ export const router = createRouter({
       component: () => import('@/components/pages/SettingsPage.vue'),
     },
     {
+      path: '/coverage',
+      name: 'coverage',
+      component: () => import('@/components/pages/CoveragePage.vue'),
+    },
+    {
       path: '/permissions',
       name: 'permissions',
       component: () => import('@/components/pages/PermissionsPage.vue'),

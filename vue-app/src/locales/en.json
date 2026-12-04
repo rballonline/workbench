@@ -26,6 +26,7 @@
 		"live": "Live Feed",
 		"settings": "Settings",
 		"permissions": "Permissions",
+		"coverage": "Test coverage",
 		"sections": {
 			"plan": "Plan",
 			"lookup": "Look up",
@@ -218,5 +219,15 @@
 		"role": "Role",
 		"user": "User",
 		"selfNote": "You cannot change your own roles."
+	},
+	"coveragePage": {
+		"heading": "Test coverage",
+		"intro": "Line and branch coverage from the backend (JaCoCo) and both front ends (Vitest).",
+		"missing": "No coverage report found. Generate one with",
+		"generated": "Generated {when}",
+		"noReport": "No report for this project yet.",
+		"lines": "Lines",
+		"branches": "Branches",
+		"group": "Area"
 	}
 }

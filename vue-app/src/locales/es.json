@@ -26,6 +26,7 @@
     "live": "Flujo en vivo",
     "settings": "Ajustes",
     "permissions": "Permisos",
+    "coverage": "Cobertura de pruebas",
     "sections": {
       "plan": "Planificar",
       "lookup": "Consultar",
@@ -218,5 +219,15 @@
     "role": "Rol",
     "user": "Usuario",
     "selfNote": "No puedes cambiar tus propios roles."
+  },
+  "coveragePage": {
+    "heading": "Cobertura de pruebas",
+    "intro": "Cobertura de líneas y ramas del backend (JaCoCo) y de ambos front ends (Vitest).",
+    "missing": "No se encontró ningún informe de cobertura. Genera uno con",
+    "generated": "Generado {when}",
+    "noReport": "Aún no hay informe para este proyecto.",
+    "lines": "Líneas",
+    "branches": "Ramas",
+    "group": "Área"
   }
 }

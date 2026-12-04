@@ -90,6 +90,7 @@
     {
       items: [
         { page: 'settings', icon: 'mdi-cog-outline' },
+        { page: 'coverage', icon: 'mdi-chart-box-outline' },
       ],
     },
   ]
