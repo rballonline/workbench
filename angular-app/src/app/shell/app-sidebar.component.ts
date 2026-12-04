@@ -1,6 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { UserStore } from '../store/user.store';
 import { DestinationsStore } from '../store/destinations.store';
 
 @Component({
@@ -73,6 +74,15 @@ import { DestinationsStore } from '../store/destinations.store';
         >
           ⚙️ Settings
         </a>
+        @if (userStore.can('PERMISSIONS_MANAGE')) {
+          <a
+            routerLink="/permissions"
+            routerLinkActive="bg-blue-100 text-blue-700"
+            class="block px-4 py-2 rounded hover:bg-gray-100 transition"
+          >
+            🔐 Permissions
+          </a>
+        }
       </nav>
     </aside>
   `,
@@ -81,4 +91,5 @@ import { DestinationsStore } from '../store/destinations.store';
 })
 export class AppSidebarComponent {
   protected readonly destinationsStore = inject(DestinationsStore);
+  protected readonly userStore = inject(UserStore);
 }

@@ -159,3 +159,38 @@ export interface ProblemDetail {
   detail?: string
   errors?: Record<string, string>
 }
+
+/** Mirrors `security/Permission` on the backend; serialized by enum name. */
+export type Permission =
+  | 'DESTINATION_READ'
+  | 'DESTINATION_WRITE'
+  | 'DESTINATION_DELETE'
+  | 'PERMISSIONS_MANAGE'
+
+export const ALL_PERMISSIONS: Permission[] = [
+  'DESTINATION_READ',
+  'DESTINATION_WRITE',
+  'DESTINATION_DELETE',
+  'PERMISSIONS_MANAGE',
+]
+
+/** `GET /api/me` - the card holder's identity and effective permissions. */
+export interface Me {
+  id: string
+  name: string
+  roles: string[]
+  permissions: Permission[]
+}
+
+/** `GET /api/admin/users` */
+export interface AdminUser {
+  id: string
+  name: string
+  roles: string[]
+}
+
+/** `GET /api/admin/roles` */
+export interface AdminRole {
+  name: string
+  permissions: Permission[]
+}

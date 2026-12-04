@@ -1,4 +1,9 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanMatchFn, Router, Routes } from '@angular/router';
+import { UserStore } from './store/user.store';
+
+const canManagePermissions: CanMatchFn = () =>
+  inject(UserStore).can('PERMISSIONS_MANAGE') || inject(Router).createUrlTree(['/home']);
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -41,6 +46,12 @@ export const routes: Routes = [
     path: 'settings',
     loadComponent: () => import('./pages/settings.component').then(m => m.SettingsComponent),
     data: { title: 'Settings' }
+  },
+  {
+    path: 'permissions',
+    canMatch: [canManagePermissions],
+    loadComponent: () => import('./pages/permissions.component').then(m => m.PermissionsComponent),
+    data: { title: 'Permissions' }
   },
   { path: '**', redirectTo: 'home' }
 ];

@@ -1,6 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import type { AddDestinationRequest } from '@shared/types';
+import { UserStore } from '../store/user.store';
 import { DestinationsStore } from '../store/destinations.store';
 import { DestinationCardComponent } from '../components/destination-card/destination-card.component';
 import { ApiErrorAlertComponent } from '../components/api-error-alert/api-error-alert.component';
@@ -14,12 +15,14 @@ import { ApiErrorAlertComponent } from '../components/api-error-alert/api-error-
     <div>
       <div class="flex justify-between items-center mb-6">
         <h2 class="text-3xl font-bold">My Wishlist</h2>
-        <button 
-          (click)="openAddDialog()" 
-          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
-          + Add Destination
-        </button>
+        @if (userStore.can('DESTINATION_WRITE')) {
+          <button
+            (click)="openAddDialog()"
+            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            + Add Destination
+          </button>
+        }
       </div>
 
       @if (store.loading()) {
@@ -46,6 +49,7 @@ import { ApiErrorAlertComponent } from '../components/api-error-alert/api-error-
 })
 export class WishlistComponent {
   protected readonly store = inject(DestinationsStore);
+  protected readonly userStore = inject(UserStore);
 
   constructor() {
     this.store.load();

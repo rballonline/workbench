@@ -1,6 +1,7 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import type { Destination } from '@shared/types';
+import { UserStore } from '../../store/user.store';
 
 @Component({
   selector: 'app-destination-card',
@@ -21,17 +22,20 @@ import type { Destination } from '@shared/types';
       <p class="text-xs text-gray-400">
         {{ destination().createdAt | date: 'short' }}
       </p>
-      <button 
-        (click)="onRemove()"
-        class="mt-4 w-full px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
-      >
-        Remove
-      </button>
+      @if (userStore.can('DESTINATION_DELETE')) {
+        <button
+          (click)="onRemove()"
+          class="mt-4 w-full px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
+        >
+          Remove
+        </button>
+      }
     </div>
   `,
   styles: []
 })
 export class DestinationCardComponent {
+  protected readonly userStore = inject(UserStore);
   readonly destination = input.required<Destination>();
   readonly removeClicked = output<number>();
 

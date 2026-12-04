@@ -11,7 +11,11 @@ import type {
   IssPosition,
   ChatRequest,
   ApiKeyValidationResponse,
-  ProblemDetail
+  ProblemDetail,
+  Me,
+  AdminUser,
+  AdminRole,
+  Permission
 } from '@shared/types';
 import { AppContextService } from './app-context.service';
 
@@ -35,6 +39,54 @@ export class ApiError extends Error {
 export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly appContext = inject(AppContextService);
+
+  async getMe(): Promise<Me> {
+    try {
+      return await firstValueFrom(this.http.get<Me>(`${this.appContext.apiBase}/api/me`));
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  async listAdminUsers(): Promise<AdminUser[]> {
+    try {
+      return await firstValueFrom(
+        this.http.get<AdminUser[]>(`${this.appContext.apiBase}/api/admin/users`)
+      );
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  async listAdminRoles(): Promise<AdminRole[]> {
+    try {
+      return await firstValueFrom(
+        this.http.get<AdminRole[]>(`${this.appContext.apiBase}/api/admin/roles`)
+      );
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  async setUserRoles(cardId: string, roles: string[]): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.put<void>(`${this.appContext.apiBase}/api/admin/users/${encodeURIComponent(cardId)}/roles`, { roles })
+      );
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  async setRolePermissions(role: string, permissions: Permission[]): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.put<void>(`${this.appContext.apiBase}/api/admin/roles/${encodeURIComponent(role)}/permissions`, { permissions })
+      );
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
 
   async listDestinations(): Promise<Destination[]> {
     try {
