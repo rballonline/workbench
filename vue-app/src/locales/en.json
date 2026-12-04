@@ -25,6 +25,7 @@
 		"iss": "ISS Tracker",
 		"live": "Live Feed",
 		"settings": "Settings",
+		"permissions": "Permissions",
 		"sections": {
 			"plan": "Plan",
 			"lookup": "Look up",
@@ -209,5 +210,13 @@
 		"endpoints": "Endpoints in use",
 		"endpoint": "Endpoint",
 		"usedBy": "Used by"
+	},
+	"permissionsPage": {
+		"heading": "Edit Permissions",
+		"rolePermissions": "Role permissions",
+		"userRoles": "User roles",
+		"role": "Role",
+		"user": "User",
+		"selfNote": "You cannot change your own roles."
 	}
 }

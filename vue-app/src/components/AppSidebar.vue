@@ -30,6 +30,17 @@
 
         <v-divider v-if="section.dividerAfter" class="my-2" />
       </template>
+
+      <template v-if="userStore.can('PERMISSIONS_MANAGE')">
+        <v-list-item
+          :active="route.name === 'permissions'"
+          color="primary"
+          prepend-icon="mdi-shield-key-outline"
+          rounded="lg"
+          :title="t('nav.permissions')"
+          :to="{ name: 'permissions' }"
+        />
+      </template>
     </v-list>
   </v-navigation-drawer>
 </template>
@@ -38,10 +49,12 @@
   import { useI18n } from 'vue-i18n'
   import { useRoute } from 'vue-router'
   import { useDestinationsStore } from '@/stores/useDestinationsStore'
+  import { useUserStore } from '@/stores/useUserStore'
 
   const { t } = useI18n()
   const route = useRoute()
   const destinationsStore = useDestinationsStore()
+  const userStore = useUserStore()
 
   const NAV_SECTIONS = [
     {

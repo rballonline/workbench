@@ -1,4 +1,6 @@
+import type { Me, Permission } from '@shared/types'
 import { defineStore } from 'pinia'
+import { useApi } from '@/composables/useApi'
 
 /**
  * Identity is client-side only - `AddDestinationRequest.addedBy` is a free-text field
@@ -21,6 +23,9 @@ export const useUserStore = defineStore('userStore', {
     aiApiKey: '' as string,
     /** ISO timestamp of the last successful validation; null iff `aiApiKey` is empty. */
     aiApiKeyValidatedAt: null as string | null,
+    /** The card holder, from `GET /api/me`. Never persisted - the server is the source of truth. */
+    me: null as Me | null,
+    meLoaded: false,
   }),
 
   getters: {
@@ -33,9 +38,20 @@ export const useUserStore = defineStore('userStore', {
     hasName: state => state.displayName.trim().length > 0,
 
     hasAiApiKey: state => state.aiApiKey.trim().length > 0,
+
+    can: state => (permission: Permission): boolean =>
+      state.me?.permissions.includes(permission) ?? false,
   },
 
   actions: {
+    async loadMe () {
+      try {
+        this.me = await useApi().getMe()
+      } catch {
+        this.me = null
+      }
+      this.meLoaded = true
+    },
     setDisplayName (name: string) {
       this.displayName = name
     },

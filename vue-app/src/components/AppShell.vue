@@ -107,6 +107,7 @@
       else issStore.record(message)
     })
     connect()
+    userStore.loadMe()
     destinationsStore.load()
   })
 

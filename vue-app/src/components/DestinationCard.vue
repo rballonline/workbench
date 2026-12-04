@@ -83,6 +83,7 @@
       <v-spacer />
 
       <v-btn
+        v-if="userStore.can('DESTINATION_DELETE')"
         :aria-label="t('common.remove')"
         color="error"
         icon="mdi-trash-can-outline"
@@ -98,6 +99,7 @@
   import type { Destination } from '@shared/types'
   import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
+  import { useUserStore } from '@/stores/useUserStore'
 
   const props = defineProps<{ destination: Destination, isNew?: boolean }>()
   defineEmits<{
@@ -106,6 +108,7 @@
   }>()
 
   const { t, locale } = useI18n()
+  const userStore = useUserStore()
 
   const coordinates = computed(() => {
     const { latitude: lat, longitude: lon } = props.destination

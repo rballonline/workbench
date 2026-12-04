@@ -1,4 +1,6 @@
+import type { Permission } from '@shared/types'
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores/useUserStore'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -43,6 +45,12 @@ export const router = createRouter({
       name: 'settings',
       component: () => import('@/components/pages/SettingsPage.vue'),
     },
+    {
+      path: '/permissions',
+      name: 'permissions',
+      component: () => import('@/components/pages/PermissionsPage.vue'),
+      meta: { permission: 'PERMISSIONS_MANAGE' },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
@@ -53,5 +61,19 @@ export const router = createRouter({
 router.beforeEach((to, from) => {
   if (!to.query.api && from.query.api) {
     return { ...to, query: { ...to.query, api: from.query.api } }
+  }
+})
+
+router.beforeEach(async to => {
+  const required = to.meta.permission
+  if (!required) {
+    return
+  }
+  const userStore = useUserStore()
+  if (!userStore.meLoaded) {
+    await userStore.loadMe()
+  }
+  if (!userStore.can(required as Permission)) {
+    return { name: 'home' }
   }
 })

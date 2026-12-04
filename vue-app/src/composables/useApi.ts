@@ -1,5 +1,9 @@
 import type {
   AddDestinationRequest,
+  AdminRole,
+  AdminUser,
+  Me,
+  Permission,
   ApiKeyValidationResponse,
   ChatRequest,
   CitySearchResult,
@@ -120,6 +124,32 @@ export function useApi () {
 
   return {
     apiFetch,
+
+    // GET /api/me - 401 when no card is present
+    getMe: () => getJson<Me>('/api/me'),
+
+    // GET /api/admin/users, /api/admin/roles - need PERMISSIONS_MANAGE
+    listAdminUsers: () => getJson<AdminUser[]>('/api/admin/users'),
+    listAdminRoles: () => getJson<AdminRole[]>('/api/admin/roles'),
+
+    // PUT /api/admin/users/{cardId}/roles - 204
+    setUserRoles: async (cardId: string, roles: string[]): Promise<void> => {
+      await apiFetch(`/api/admin/users/${encodeURIComponent(cardId)}/roles`, {
+        method: 'PUT',
+        body: JSON.stringify({ roles }),
+      })
+    },
+
+    // PUT /api/admin/roles/{role}/permissions - 204
+    setRolePermissions: async (
+      role: string,
+      permissions: Permission[],
+    ): Promise<void> => {
+      await apiFetch(`/api/admin/roles/${encodeURIComponent(role)}/permissions`, {
+        method: 'PUT',
+        body: JSON.stringify({ permissions }),
+      })
+    },
 
     // GET /api/destinations
     listDestinations: () => getJson<Destination[]>('/api/destinations'),

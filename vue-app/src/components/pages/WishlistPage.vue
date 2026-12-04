@@ -31,6 +31,7 @@
         </v-btn-toggle>
 
         <v-btn
+          v-if="userStore.can('DESTINATION_WRITE')"
           color="primary"
           prepend-icon="mdi-plus"
           variant="elevated"
@@ -67,7 +68,7 @@
         {{ t("wishlist.emptyBody") }}
       </p>
 
-      <v-btn color="primary" variant="tonal" @click="addDialog = true">{{
+      <v-btn v-if="userStore.can('DESTINATION_WRITE')" color="primary" variant="tonal" @click="addDialog = true">{{
         t("wishlist.add")
       }}</v-btn>
     </v-card>

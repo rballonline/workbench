@@ -25,6 +25,7 @@
     "iss": "Rastreo ISS",
     "live": "Flujo en vivo",
     "settings": "Ajustes",
+    "permissions": "Permisos",
     "sections": {
       "plan": "Planificar",
       "lookup": "Consultar",
@@ -209,5 +210,13 @@
     "endpoints": "Endpoints en uso",
     "endpoint": "Endpoint",
     "usedBy": "Usado por"
+  },
+  "permissionsPage": {
+    "heading": "Editar permisos",
+    "rolePermissions": "Permisos por rol",
+    "userRoles": "Roles de usuario",
+    "role": "Rol",
+    "user": "Usuario",
+    "selfNote": "No puedes cambiar tus propios roles."
   }
 }
