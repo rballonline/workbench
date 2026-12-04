@@ -194,3 +194,32 @@ export interface AdminRole {
   name: string
   permissions: Permission[]
 }
+
+/** One coverage measurement. `pct` is rounded to one decimal; 100 when `total` is 0. */
+export interface CoverageStat {
+  covered: number
+  total: number
+  pct: number
+}
+
+export interface CoverageGroup {
+  name: string
+  lines: CoverageStat
+  branches: CoverageStat
+}
+
+/** A project's report, or `{ missing: true }` when its suite hasn't been run. */
+export interface CoverageProject {
+  name: string
+  tool: string
+  missing?: boolean
+  lines?: CoverageStat
+  branches?: CoverageStat
+  groups?: CoverageGroup[]
+}
+
+/** `coverage-summary.json`, written by `scripts/coverage.sh`. */
+export interface CoverageSummary {
+  generatedAt: string
+  projects: CoverageProject[]
+}

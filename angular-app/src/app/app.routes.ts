@@ -48,6 +48,11 @@ export const routes: Routes = [
     data: { title: 'Settings' }
   },
   {
+    path: 'coverage',
+    loadComponent: () => import('./pages/coverage.component').then(m => m.CoverageComponent),
+    data: { title: 'Test coverage' }
+  },
+  {
     path: 'permissions',
     canMatch: [canManagePermissions],
     loadComponent: () => import('./pages/permissions.component').then(m => m.PermissionsComponent),

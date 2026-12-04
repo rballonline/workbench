@@ -74,6 +74,13 @@ import { DestinationsStore } from '../store/destinations.store';
         >
           ⚙️ Settings
         </a>
+        <a
+          routerLink="/coverage"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          class="block px-4 py-2 rounded hover:bg-gray-100 transition"
+        >
+          📊 Test coverage
+        </a>
         @if (userStore.can('PERMISSIONS_MANAGE')) {
           <a
             routerLink="/permissions"
