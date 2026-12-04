@@ -2,33 +2,23 @@ package com.tiltedev.springreactive.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tiltedev.springreactive.AbstractIntegrationTest;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.server.ServerWebExchange;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.mysql.MySQLContainer;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "restcountries-api-key=test")
-@Testcontainers
 @AutoConfigureWebTestClient
-@Tag("integration")
-class AccessControlIntegrationTest {
+class AccessControlIntegrationTest extends AbstractIntegrationTest {
 
   static final AtomicReference<String> CARD = new AtomicReference<>();
 
@@ -40,8 +30,6 @@ class AccessControlIntegrationTest {
       return (ServerWebExchange exchange) -> Mono.justOrEmpty(CARD.get());
     }
   }
-
-  @Container @ServiceConnection static MySQLContainer mysql = new MySQLContainer("mysql:8.4");
 
   @Autowired WebTestClient client;
   @Autowired AccessService accessService;

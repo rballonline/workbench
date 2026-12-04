@@ -3,6 +3,7 @@ plugins {
 	id 'org.springframework.boot' version '4.0.6'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'com.diffplug.spotless' version '7.0.2'
+	id 'jacoco'
 }
 
 group = 'com.tiltedev'
@@ -25,6 +26,10 @@ spotless {
 		trimTrailingWhitespace()
 		endWithNewline()
 	}
+}
+
+jacoco {
+	toolVersion = '0.8.13'
 }
 
 ext {
@@ -91,4 +96,19 @@ tasks.register('integrationTest', Test) {
 
 tasks.named('check') {
 	dependsOn integrationTest
+}
+
+// Merges unit + integration execution data into one report:
+//   ./gradlew jacocoFullReport   (runs both test tasks first; needs Docker)
+tasks.register('jacocoFullReport', JacocoReport) {
+	description = 'Coverage report from test and integrationTest runs.'
+	group = 'verification'
+	dependsOn 'test', 'integrationTest'
+	executionData.from(fileTree(layout.buildDirectory.dir('jacoco')) { include '*.exec' })
+	sourceSets sourceSets.main
+	reports {
+		xml.required = true
+		csv.required = true
+		html.required = true
+	}
 }
