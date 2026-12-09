@@ -35,7 +35,7 @@ spring:
 
 app:
   auth:
-    simulated-card-id: ${SIMULATED_CARD_ID:alice}
+    card-id-header: ${AUTH_CARD_ID_HEADER:X-Card-Id}
   iss:
     poll-interval: 30s
   restcountries:

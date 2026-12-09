@@ -68,9 +68,12 @@ export default defineConfig({
     server: {
         port: 3002,
         proxy: {
+            // Stands in for the gateway: it sets the card id on every request, replacing any
+            // value the browser sent. Pick the user with `CARD_ID=bob npm run dev`.
             '/api': {
                 target: BACKEND,
                 changeOrigin: true,
+                headers: { 'X-Card-Id': process.env.CARD_ID ?? 'alice' },
             },
             '/ws': {
                 target: BACKEND,

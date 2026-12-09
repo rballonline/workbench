@@ -1,4 +1,4 @@
-# Security flow (simulated smart card)
+# Security flow (gateway-supplied card id)
 
 Stateless: identity is re-derived from the "card" on every request. No session, no token.
 
@@ -6,13 +6,13 @@ Stateless: identity is re-derived from the "card" on every request. No session, 
 sequenceDiagram
     participant UI as Angular app
     participant F as CardAuthenticationFilter
-    participant R as CardReader (simulated)
+    participant R as HeaderCardReader
     participant D as AccessService (MySQL)
     participant C as Controller (@RequirePermission)
 
     UI->>F: GET /api/me
     F->>R: readCardId(exchange)
-    R-->>F: "alice" (app.auth.simulated-card-id)
+    R-->>F: "alice" (X-Card-Id header)
     F->>D: findByCardId("alice")
     D-->>F: AppUser(roles -> permissions, from DB)
     F->>C: continue, SecurityContext = alice + authorities
@@ -30,11 +30,18 @@ sequenceDiagram
 
 Outcomes: no card or unknown card -> 401 on `/api/**`; known user without the permission -> 403.
 
-## Swapping in a real card
+## Where the card id comes from
 
-Replace `SimulatedCardReader` with a `CardReader` that reads the client certificate subject from the mTLS
-connection (or from a header set by a trusted reverse proxy that strips client-supplied copies).
-Nothing else changes.
+In the real deployment a gateway authenticates the smart card and adds a header to every request. The browser never
+sets it, which is why it is absent in the dev tools Network tab. Here the dev proxies play the gateway:
+
+- Vite (`vue-app/vite.config.*`), Angular (`angular-app/proxy.conf.js`): `CARD_ID=bob npm run dev` / `CARD_ID=bob npm start`
+- Docker (`vue-app/nginx.conf`): `proxy_set_header X-Card-Id alice;`
+
+A proxy-set header replaces whatever the browser sent. The header name is `app.auth.card-id-header` (`X-Card-Id`).
+
+**Demo-only weakness:** the backend trusts the header, so anyone who can reach `:8080` directly can send
+`X-Card-Id: alice`. That is safe only if the gateway is the sole way in and strips client-supplied copies.
 
 ## Where the data lives
 
@@ -51,13 +58,13 @@ Guards: `ADMIN` cannot lose `PERMISSIONS_MANAGE`, and nobody can change their ow
 
 ## Trying other users
 
-`SIMULATED_CARD_ID=bob ./gradlew bootRun` (alice = ADMIN, bob = VIEWER, carol = EDITOR).
+Restart the front end with `CARD_ID=bob` (alice = ADMIN, bob = VIEWER, carol = EDITOR). Direct calls: `curl -H 'X-Card-Id: bob' localhost:8080/api/me`.
 
 ## Pieces
 
 | Piece | Role |
 | --- | --- |
-| `CardReader` | Where the card id comes from (simulated by config) |
+| `CardReader` / `HeaderCardReader` | Reads the card id from the gateway header |
 | `AccessService` | Reads users/roles/permissions; admin edits |
 | `CardAuthenticationFilter` | Builds the Spring Security `Authentication` per request |
 | `@RequirePermission(permission = ...)` | Meta-annotation over `@PreAuthorize`; enforced per endpoint |

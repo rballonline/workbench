@@ -137,7 +137,7 @@ Backend URL resolution (in priority order):
 2. `VITE_API_BASE_URL` environment variable
 3. Same-origin (default)
 
-Dev proxy (see `proxy.conf.json`):
+Dev proxy (see `proxy.conf.js`):
 - `/api/*` → `http://localhost:8080/api/*`
 - `/ws` → `ws://localhost:8080/ws`
 
@@ -174,7 +174,7 @@ angular-app/
 │   └── main.ts
 ├── tailwind.config.js
 ├── postcss.config.js
-├── proxy.conf.json
+├── proxy.conf.js
 └── DESIGN_TOKENS.md
 ```
 

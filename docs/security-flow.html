@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench security flow</title>
+<style>
+  :root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --card:#f6f8fa; --line:#d0d7de; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --card:#161b22; --line:#30363d; } }
+  body { background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,sans-serif; max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.5rem; } h2 { font-size:1.2rem; margin-top:2.4rem; } h3 { font-size:1.05rem; margin-top:1.8rem; }
+  p, li { color:var(--muted); } code { background:var(--card); padding:1px 5px; border-radius:4px; color:var(--fg); font-size:.9em; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; margin:.6rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--card); }
+  td:first-child { width:2.2rem; color:var(--muted); }
+  .note { border-left:3px solid var(--line); padding-left:12px; }
+</style>
+</head>
+<body>
+<h1>Workbench security flow</h1>
+<p>Stateless: the gateway adds the card id header (<code>X-Card-Id</code>) to every request and the backend re-derives identity from it. No session, no token.
+Spring is the only real guard. The Angular and Vue apps load <code>/api/me</code> and use it for cosmetic gating.</p>
+<p>Locations are given as <code>Class.method</code> so they survive code changes; search for the name.</p>
+
+<h2>Every API request</h2>
+<div class="card"><pre class="mermaid">
+sequenceDiagram
+    participant UI as Angular / Vue app
+    participant F as CardAuthenticationFilter
+    participant R as HeaderCardReader
+    participant D as AccessService (MySQL)
+    participant C as Controller (@RequirePermission)
+
+    UI->>F: GET /api/me
+    F->>R: readCardId(exchange)
+    R-->>F: "alice" (X-Card-Id header)
+    F->>D: findUser("alice")
+    D-->>F: AppUser(roles -> permissions, from DB)
+    F->>C: continue, SecurityContext = alice + authorities
+    C-->>UI: 200 { id, name, roles, permissions }
+
+    UI->>F: DELETE /api/destinations/1
+    F->>R: readCardId(exchange)
+    R-->>F: "bob"
+    F->>D: findUser("bob")
+    D-->>F: AppUser(VIEWER)
+    F->>C: continue, SecurityContext = bob
+    Note over C: needs DESTINATION_DELETE, bob lacks it
+    C-->>UI: 403
+</pre></div>
+<p>No card or unknown card gives 401 on <code>/api/**</code>. A known user without the permission gets 403.</p>
+
+<h2>Spring: where each step lives</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>Where</th></tr>
+<tr><td>1</td><td>Card id comes from the gateway header (the dev proxy stands in for the gateway)</td><td><code>HeaderCardReader.readCardId</code>, <code>application.yml</code> (<code>app.auth.card-id-header</code>)</td></tr>
+<tr><td>2</td><td>Filter runs on every request, registered at the authentication stage</td><td><code>CardAuthenticationFilter.filter</code>, registered in <code>SecurityConfig.securityWebFilterChain</code></td></tr>
+<tr><td>3</td><td>User, roles, permissions read from the DB (no cache)</td><td><code>AccessService.findUser</code>, <code>AccessService.rolesOf</code>, <code>AccessService.permissionsOf</code></td></tr>
+<tr><td>4</td><td>Authorities built and put in the security context</td><td><code>CardAuthenticationFilter.toAuthentication</code>, context written in <code>CardAuthenticationFilter.filter</code></td></tr>
+<tr><td>5</td><td><code>/api/**</code> requires a user, otherwise 401</td><td><code>SecurityConfig.securityWebFilterChain</code> (<code>authorizeExchange</code> rule and the 401 entry point)</td></tr>
+<tr><td>6</td><td><code>@RequirePermission</code> wraps <code>@PreAuthorize</code>; method security enabled</td><td><code>RequirePermission</code> annotation, <code>SecurityConfig</code> (<code>@EnableReactiveMethodSecurity</code>, <code>templateDefaults</code>)</td></tr>
+<tr><td>7</td><td>Routes secured</td><td><code>DestinationController.findAll</code>, <code>findById</code>, <code>create</code>, <code>delete</code>; <code>AdminAccessController</code> (whole class)</td></tr>
+<tr><td>8</td><td>Denied becomes 403</td><td><code>GlobalExceptionHandler.handleAccessDenied</code></td></tr>
+<tr><td>9</td><td>Invariants: no self role change, ADMIN keeps <code>PERMISSIONS_MANAGE</code></td><td><code>AdminAccessController.setUserRoles</code>, <code>AccessService.setRolePermissions</code></td></tr>
+<tr><td>10</td><td>Current user for the UI</td><td><code>MeController.me</code></td></tr>
+</table>
+<p class="note">The enum name is the permission string: <code>Permission.authority()</code>
+returns <code>name()</code>, and the annotation template <code>{permission}</code> is substituted with the same value.</p>
+
+<h2>Angular: how the UI learns what to show</h2>
+<div class="card"><pre class="mermaid">
+sequenceDiagram
+    participant Boot as app.config.ts
+    participant US as UserStore
+    participant API as ApiService
+    participant G as Route guard
+    participant UI as Sidebar / pages
+
+    Boot->>US: provideAppInitializer(loadMe)
+    US->>API: getMe()
+    API-->>US: { id, roles, permissions }
+    Note over US: held in a signal, failure = no access
+    G->>US: can(PERMISSIONS_MANAGE)
+    UI->>US: can(...) hides menu items, disables own role boxes
+    UI->>API: admin change
+    API-->>UI: 403 or 200
+    UI->>US: loadMe() after a successful change
+</pre></div>
+<table>
+<tr><th>#</th><th>Step</th><th>Where</th></tr>
+<tr><td>1</td><td>Load <code>/api/me</code> before the app renders</td><td><code>appConfig</code> in <code>app.config.ts</code> (<code>provideAppInitializer</code>)</td></tr>
+<tr><td>2</td><td>HTTP call</td><td><code>ApiService.getMe</code></td></tr>
+<tr><td>3</td><td>Held in memory as a signal</td><td><code>UserStore.loadMe</code></td></tr>
+<tr><td>4</td><td>The one check everything uses</td><td><code>UserStore.can</code></td></tr>
+<tr><td>5</td><td>Route guard redirects to <code>/home</code></td><td><code>canManagePermissions</code> in <code>app.routes.ts</code>, attached via <code>canMatch</code> on the permissions route</td></tr>
+<tr><td>6</td><td>Menu item hidden</td><td><code>AppSidebarComponent</code> template (<code>userStore.can</code>)</td></tr>
+<tr><td>7</td><td>Own role boxes disabled</td><td><code>PermissionsComponent</code> template (own row disabled)</td></tr>
+<tr><td>8</td><td>Refresh <code>/me</code> after a permission change</td><td><code>PermissionsStore.toggleUserRole</code>, <code>PermissionsStore.toggleRolePermission</code></td></tr>
+</table>
+
+<h2>Vue equivalents</h2>
+<table>
+<tr><th>Step</th><th>Where</th></tr>
+<tr><td>Load and check</td><td><code>useUserStore</code> (<code>can</code>, <code>loadMe</code>)</td></tr>
+<tr><td>Route guard</td><td><code>router</code> (<code>meta.permission</code> on the route, <code>beforeEach</code> guard in <code>router/index.ts</code>)</td></tr>
+<tr><td>Menu item hidden</td><td><code>AppSidebar.vue</code> template (<code>userStore.can</code>)</td></tr>
+</table>
+
+<h2>Where the data lives</h2>
+<table>
+<tr><th>Thing</th><th>Where</th><th>Editable at runtime</th></tr>
+<tr><td>Permissions</td><td><code>Permission</code> enum in code</td><td>No, annotations reference them</td></tr>
+<tr><td>Roles, role to permission</td><td><code>app_role</code>, <code>role_permission</code> tables</td><td>Yes, admin screen</td></tr>
+<tr><td>Users, user to role</td><td><code>app_user</code>, <code>user_role</code> tables</td><td>Roles yes; users are seeded (V3 migration)</td></tr>
+</table>
+<p>Permissions are read from the DB on every request, so an admin edit takes effect on the next request.</p>
+
+<h2>The gateway header</h2>
+<p>In the real deployment a gateway authenticates the card and adds the header, so it never shows in the browser dev tools.
+The dev proxies (Vite, Angular, nginx) stand in for it and replace any browser-supplied value.</p>
+<p class="note"><strong>Demo-only weakness:</strong> the backend trusts the header, so anyone who can reach <code>:8080</code> directly can send
+<code>X-Card-Id: alice</code>. That is safe only if the gateway is the sole way in. Reading the card from the mTLS connection instead is a
+different <code>CardReader</code>; steps 3 to 10 stay as they are.</p>
+<p>Try other users: <code>CARD_ID=bob npm run dev (or npm start for Angular)</code> (alice = ADMIN, bob = VIEWER, carol = EDITOR).</p>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default' });
+</script>
+</body>
+</html>
