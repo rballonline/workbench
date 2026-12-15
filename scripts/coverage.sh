@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 (cd spring-reactive && ./gradlew jacocoFullReport)
+(cd spring-mvc && ./gradlew jacocoFullReport)
 (cd vue-app && npm run test:coverage)
 (cd angular-app && npm run test:coverage)
 node scripts/coverage-summary.mjs

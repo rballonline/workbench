@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Folds the three coverage reports into one coverage-summary.json that the Coverage page in
+// Folds the four coverage reports into one coverage-summary.json that the Coverage page in
 // both front ends reads. Run scripts/coverage.sh to produce the reports first.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
@@ -22,14 +22,14 @@ function summarize (name, tool, groups) {
 
 const bucket = () => ({ lc: 0, lt: 0, bc: 0, bt: 0 })
 
-function fromJacoco () {
-  const file = resolve(root, 'spring-reactive/build/reports/jacoco/jacocoFullReport/jacocoFullReport.csv')
-  if (!existsSync(file)) return { name: 'spring-reactive', tool: 'JaCoCo', missing: true }
+function fromJacoco (name, pkgPrefix) {
+  const file = resolve(root, `${name}/build/reports/jacoco/jacocoFullReport/jacocoFullReport.csv`)
+  if (!existsSync(file)) return { name, tool: 'JaCoCo', missing: true }
   const [header, ...rows] = readFileSync(file, 'utf8').trim().split('\n').map(l => l.split(','))
   const col = Object.fromEntries(header.map((h, i) => [h, i]))
   const groups = new Map()
   for (const r of rows) {
-    const pkg = r[col.PACKAGE].replace(/^com\.tiltedev\.springreactive\.?/, '') || '(root)'
+    const pkg = r[col.PACKAGE].replace(pkgPrefix, '') || '(root)'
     const g = groups.get(pkg) ?? bucket()
     g.lc += +r[col.LINE_COVERED]
     g.lt += +r[col.LINE_COVERED] + +r[col.LINE_MISSED]
@@ -37,7 +37,7 @@ function fromJacoco () {
     g.bt += +r[col.BRANCH_COVERED] + +r[col.BRANCH_MISSED]
     groups.set(pkg, g)
   }
-  return summarize('spring-reactive', 'JaCoCo', groups)
+  return summarize(name, 'JaCoCo', groups)
 }
 
 function fromVitest (name, dir, srcPrefix) {
@@ -62,7 +62,12 @@ function fromVitest (name, dir, srcPrefix) {
 
 const summary = {
   generatedAt: new Date().toISOString(),
-  projects: [fromJacoco(), fromVitest('vue-app', 'vue-app', 'src'), fromVitest('angular-app', 'angular-app', 'src/app')],
+  projects: [
+    fromJacoco('spring-reactive', /^com\.tiltedev\.springreactive\.?/),
+    fromJacoco('spring-mvc', /^com\.tiltedev\.springmvc\.?/),
+    fromVitest('vue-app', 'vue-app', 'src'),
+    fromVitest('angular-app', 'angular-app', 'src/app'),
+  ],
 }
 
 for (const out of ['vue-app/public/coverage-summary.json', 'angular-app/src/assets/coverage-summary.json']) {

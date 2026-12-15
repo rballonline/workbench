@@ -30,6 +30,31 @@
       "noDebug": true,
       "console": "internalConsole"
     },
+    // ─── spring-mvc (Java / Spring Boot / Servlet MVC) ───────────────────────
+
+    {
+      "type": "java",
+      "name": "spring-mvc: Debug",
+      "request": "launch",
+      "mainClass": "com.tiltedev.springmvc.SpringMvcApplication",
+      "projectName": "spring-mvc",
+      "cwd": "${workspaceFolder}/spring-mvc",
+      "args": "--spring.profiles.active=local",
+      "console": "internalConsole"
+    },
+
+    {
+      "type": "java",
+      "name": "spring-mvc: Run (no debug)",
+      "request": "launch",
+      "mainClass": "com.tiltedev.springmvc.SpringMvcApplication",
+      "projectName": "spring-mvc",
+      "cwd": "${workspaceFolder}/spring-mvc",
+      "args": "--spring.profiles.active=local",
+      "noDebug": true,
+      "console": "internalConsole"
+    },
+
     {
       // Runs whichever Java file is open, if it has a main method.
       // (JUnit tests run from the Testing view / CodeLens, not from here.)
@@ -99,6 +124,15 @@
       "presentation": {
         "group": "1-compounds",
         "order": 1
+      }
+    },
+    {
+      "name": "Full stack: spring-mvc + vue-app",
+      "configurations": ["spring-mvc: Debug", "vue-app: Dev server (wait for backend)"],
+      "stopAll": true,
+      "presentation": {
+        "group": "1-compounds",
+        "order": 2
       }
     }
   ]
