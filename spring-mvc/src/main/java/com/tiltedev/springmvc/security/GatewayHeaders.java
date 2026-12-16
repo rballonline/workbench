@@ -32,30 +32,28 @@ public class GatewayHeaders {
   private final String roles;
 
   public Optional<GatewayUser> read(HttpServletRequest request) {
-    return value(request, userId)
-        .map(
-            id ->
-                new GatewayUser(
-                    id,
-                    value(request, firstName).orElse(null),
-                    value(request, lastName).orElse(null),
-                    value(request, displayName).orElse(null),
-                    value(request, email).orElse(null),
-                    roles(request)));
-  }
-
-  private Optional<String> value(HttpServletRequest request, String name) {
-    return Optional.ofNullable(request.getHeader(name)).map(String::trim).filter(v -> !v.isEmpty());
+    var id = request.getHeader(userId);
+    if (id == null || id.isBlank()) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new GatewayUser(
+            id.trim(),
+            request.getHeader(firstName),
+            request.getHeader(lastName),
+            request.getHeader(displayName),
+            request.getHeader(email),
+            roles(request)));
   }
 
   private Set<String> roles(HttpServletRequest request) {
-    return value(request, roles)
-        .map(
-            v ->
-                Arrays.stream(v.split(","))
-                    .map(String::trim)
-                    .filter(r -> !r.isEmpty())
-                    .collect(Collectors.toUnmodifiableSet()))
-        .orElse(Set.of());
+    var v = request.getHeader(roles);
+    if (v == null) {
+      return Set.of();
+    }
+    return Arrays.stream(v.split(","))
+        .map(String::trim)
+        .filter(r -> !r.isEmpty())
+        .collect(Collectors.toUnmodifiableSet());
   }
 }

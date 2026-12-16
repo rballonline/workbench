@@ -1,11 +1,13 @@
 package com.tiltedev.springmvc.security;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import java.util.Set;
 
 public record GatewayUser(
-    String userId,
+    @NotBlank String userId,
     String firstName,
     String lastName,
     String displayName,
-    String email,
+    @NotBlank @Email String email,
     Set<String> roles) {}

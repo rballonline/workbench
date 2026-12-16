@@ -34,30 +34,28 @@ public class GatewayHeaders {
 
   public Optional<GatewayUser> read(ServerWebExchange exchange) {
     var headers = exchange.getRequest().getHeaders();
-    return value(headers, userId)
-        .map(
-            id ->
-                new GatewayUser(
-                    id,
-                    value(headers, firstName).orElse(null),
-                    value(headers, lastName).orElse(null),
-                    value(headers, displayName).orElse(null),
-                    value(headers, email).orElse(null),
-                    roles(headers)));
-  }
-
-  private Optional<String> value(HttpHeaders headers, String name) {
-    return Optional.ofNullable(headers.getFirst(name)).map(String::trim).filter(v -> !v.isEmpty());
+    var id = headers.getFirst(userId);
+    if (id == null || id.isBlank()) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new GatewayUser(
+            id.trim(),
+            headers.getFirst(firstName),
+            headers.getFirst(lastName),
+            headers.getFirst(displayName),
+            headers.getFirst(email),
+            roles(headers)));
   }
 
   private Set<String> roles(HttpHeaders headers) {
-    return value(headers, roles)
-        .map(
-            v ->
-                Arrays.stream(v.split(","))
-                    .map(String::trim)
-                    .filter(r -> !r.isEmpty())
-                    .collect(Collectors.toUnmodifiableSet()))
-        .orElse(Set.of());
+    var v = headers.getFirst(roles);
+    if (v == null) {
+      return Set.of();
+    }
+    return Arrays.stream(v.split(","))
+        .map(String::trim)
+        .filter(r -> !r.isEmpty())
+        .collect(Collectors.toUnmodifiableSet());
   }
 }
