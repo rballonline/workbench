@@ -2,6 +2,7 @@
 	"java.compile.nullAnalysis.mode": "automatic",
 	"cSpell.words": ["springreactive", "tiltedev"],
 	"java.configuration.updateBuildConfiguration": "automatic",
+	"java.jdt.ls.java.home": "/usr/lib/jvm/java-21-openjdk-amd64",
 	"java.format.settings.url": ".vscode/eclipse-java-google-style.xml",
 	"java.format.settings.profile": "GoogleStyle",
 	"java.saveActions.organizeImports": true,
