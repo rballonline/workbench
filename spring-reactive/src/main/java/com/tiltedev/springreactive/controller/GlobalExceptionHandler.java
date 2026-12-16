@@ -1,6 +1,7 @@
 package com.tiltedev.springreactive.controller;
 
 import com.tiltedev.springreactive.exception.*;
+import com.tiltedev.springreactive.filter.RequestLoggingFilter;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;

@@ -69,7 +69,7 @@ Reconnects with exponential backoff capped at 15s, and keeps a 200-entry ring bu
 
 **The socket merges two unrelated streams with no envelope.** `isDestinationEvent()` in `shared/types.ts` discriminates on the presence of an `action` field. Anything else is an `IssPosition`.
 
-**The event payload is not the response DTO.** `DestinationEvent.destination` is the raw `model/Destination` entity - it has `countryCode` but no nested `country` object. `useDestinationsStore.applyEvent` therefore refetches `GET /api/destinations/{id}` on a create to get the joined country row the cards render. Creates originating from this browser are skipped, since the POST response already carried the enriched shape.
+**The event payload is not the response DTO.** `DestinationEvent.destination` is the raw `model/entity/Destination` entity - it has `countryCode` but no nested `country` object. `useDestinationsStore.applyEvent` therefore refetches `GET /api/destinations/{id}` on a create to get the joined country row the cards render. Creates originating from this browser are skipped, since the POST response already carried the enriched shape.
 
 ## `shared/types.ts`
 

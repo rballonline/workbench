@@ -16,8 +16,8 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
   @Autowired MockMvc mvc;
 
   @Test
-  void cardIdHeaderAuthenticatesTheRequest() throws Exception {
-    mvc.perform(get("/api/me").header("X-Card-Id", "bob"))
+  void userIdHeaderAuthenticatesTheRequest() throws Exception {
+    mvc.perform(get("/api/me").header("X-User-Id", "bob"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value("bob"));
   }
@@ -28,13 +28,13 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void unknownCardInHeaderIs401() throws Exception {
-    mvc.perform(get("/api/me").header("X-Card-Id", "mallory")).andExpect(status().isUnauthorized());
+  void unknownUserInHeaderIs401() throws Exception {
+    mvc.perform(get("/api/me").header("X-User-Id", "mallory")).andExpect(status().isUnauthorized());
   }
 
   @Test
   void headerCannotGrantMorePermissionsThanTheDatabase() throws Exception {
-    mvc.perform(get("/api/admin/users").header("X-Card-Id", "bob").header("roles", "ADMIN"))
+    mvc.perform(get("/api/admin/users").header("X-User-Id", "bob").header("X-Roles", "ADMIN"))
         .andExpect(status().isForbidden());
   }
 }

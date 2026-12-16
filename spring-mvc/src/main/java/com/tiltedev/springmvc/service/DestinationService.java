@@ -1,11 +1,11 @@
 package com.tiltedev.springmvc.service;
 
-import com.tiltedev.springmvc.dto.event.DestinationEvent;
-import com.tiltedev.springmvc.dto.projection.DestinationWithCountry;
-import com.tiltedev.springmvc.dto.request.AddDestinationRequest;
-import com.tiltedev.springmvc.dto.response.CountryResponse;
-import com.tiltedev.springmvc.dto.response.DestinationResponse;
-import com.tiltedev.springmvc.model.Destination;
+import com.tiltedev.springmvc.model.entity.Destination;
+import com.tiltedev.springmvc.model.event.DestinationEvent;
+import com.tiltedev.springmvc.model.projection.DestinationWithCountry;
+import com.tiltedev.springmvc.model.request.AddDestinationRequest;
+import com.tiltedev.springmvc.model.response.CountryResponse;
+import com.tiltedev.springmvc.model.response.DestinationResponse;
 import com.tiltedev.springmvc.repository.DestinationCountryRepository;
 import com.tiltedev.springmvc.repository.DestinationRepository;
 import java.util.List;

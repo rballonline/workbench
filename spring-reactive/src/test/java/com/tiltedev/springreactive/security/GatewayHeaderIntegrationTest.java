@@ -12,11 +12,11 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
   @Autowired WebTestClient client;
 
   @Test
-  void cardIdHeaderAuthenticatesTheRequest() {
+  void userIdHeaderAuthenticatesTheRequest() {
     client
         .get()
         .uri("/api/me")
-        .header("X-Card-Id", "bob")
+        .header("X-User-Id", "bob")
         .exchange()
         .expectStatus()
         .isOk()
@@ -31,11 +31,11 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void unknownCardInHeaderIs401() {
+  void unknownUserInHeaderIs401() {
     client
         .get()
         .uri("/api/me")
-        .header("X-Card-Id", "mallory")
+        .header("X-User-Id", "mallory")
         .exchange()
         .expectStatus()
         .isUnauthorized();
@@ -46,8 +46,8 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
     client
         .get()
         .uri("/api/admin/users")
-        .header("X-Card-Id", "bob")
-        .header("roles", "ADMIN")
+        .header("X-User-Id", "bob")
+        .header("X-Roles", "ADMIN")
         .exchange()
         .expectStatus()
         .isForbidden();

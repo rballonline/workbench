@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.tiltedev.springmvc.AbstractIntegrationTest;
+import com.tiltedev.springmvc.service.AccessService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.Set;
@@ -31,11 +32,17 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   static final AtomicReference<String> CARD = new AtomicReference<>();
 
   @TestConfiguration
-  static class SwitchableCard {
+  static class SwitchableUser {
     @Bean
     @Primary
-    CardReader switchableCardReader() {
-      return (HttpServletRequest request) -> Optional.ofNullable(CARD.get());
+    GatewayHeaders switchableGatewayHeaders() {
+      return new GatewayHeaders("a", "b", "c", "d", "e", "f") {
+        @Override
+        public Optional<GatewayUser> read(HttpServletRequest request) {
+          return Optional.ofNullable(CARD.get())
+              .map(id -> new GatewayUser(id, null, null, id, null, Set.of("VIEWER")));
+        }
+      };
     }
   }
 
@@ -138,13 +145,14 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findUserCollectsRolesAndPermissions() {
-    var user = accessService.findUser("carol").orElseThrow();
-
-    assertThat(user.name()).isEqualTo("Carol Editor");
-    assertThat(user.roles()).containsExactly("EDITOR");
-    assertThat(user.permissions())
+  void findPermissionsResolvesThroughTheUsersRoles() {
+    assertThat(accessService.findPermissions("carol").orElseThrow())
         .containsExactlyInAnyOrder(Permission.DESTINATION_READ, Permission.DESTINATION_WRITE);
+  }
+
+  @Test
+  void findPermissionsIsEmptyForUnknownUser() {
+    assertThat(accessService.findPermissions("mallory")).isEmpty();
   }
 
   @Test

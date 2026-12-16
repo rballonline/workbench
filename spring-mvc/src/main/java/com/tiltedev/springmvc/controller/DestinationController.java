@@ -1,7 +1,7 @@
 package com.tiltedev.springmvc.controller;
 
-import com.tiltedev.springmvc.dto.request.AddDestinationRequest;
-import com.tiltedev.springmvc.dto.response.DestinationResponse;
+import com.tiltedev.springmvc.model.request.AddDestinationRequest;
+import com.tiltedev.springmvc.model.response.DestinationResponse;
 import com.tiltedev.springmvc.security.Permission;
 import com.tiltedev.springmvc.security.RequirePermission;
 import com.tiltedev.springmvc.service.DestinationService;

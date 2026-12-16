@@ -1,6 +1,6 @@
 package com.tiltedev.springmvc.service;
 
-import com.tiltedev.springmvc.model.Country;
+import com.tiltedev.springmvc.model.entity.Country;
 import com.tiltedev.springmvc.repository.CountryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

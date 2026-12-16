@@ -2,7 +2,7 @@ package com.tiltedev.springreactive.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.tiltedev.springreactive.dto.event.DestinationEvent;
+import com.tiltedev.springreactive.model.event.DestinationEvent;
 import com.tiltedev.springreactive.websocket.LiveUpdateWebSocketHandler;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;

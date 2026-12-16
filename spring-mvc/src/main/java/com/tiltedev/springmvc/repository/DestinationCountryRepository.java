@@ -1,6 +1,6 @@
 package com.tiltedev.springmvc.repository;
 
-import com.tiltedev.springmvc.dto.projection.DestinationWithCountry;
+import com.tiltedev.springmvc.model.projection.DestinationWithCountry;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;

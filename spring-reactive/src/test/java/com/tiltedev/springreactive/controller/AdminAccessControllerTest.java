@@ -5,10 +5,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.tiltedev.springreactive.dto.request.SetRolesRequest;
 import com.tiltedev.springreactive.exception.ApiBadRequestException;
-import com.tiltedev.springreactive.security.AccessService;
-import com.tiltedev.springreactive.security.AppUser;
+import com.tiltedev.springreactive.model.projection.AppUser;
+import com.tiltedev.springreactive.model.request.SetRolesRequest;
+import com.tiltedev.springreactive.security.GatewayUser;
+import com.tiltedev.springreactive.service.AccessService;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -18,7 +19,8 @@ class AdminAccessControllerTest {
 
   private final AccessService accessService = mock(AccessService.class);
   private final AdminAccessController controller = new AdminAccessController(accessService);
-  private final AppUser alice = new AppUser("alice", "Alice", Set.of("ADMIN"), Set.of());
+  private final AppUser alice =
+      new AppUser(new GatewayUser("alice", null, null, "Alice", null, Set.of("ADMIN")), Set.of());
 
   @Test
   void callerCannotChangeOwnRoles() {

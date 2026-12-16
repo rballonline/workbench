@@ -1,8 +1,8 @@
 package com.tiltedev.springreactive.service;
 
-import com.tiltedev.springreactive.dto.result.CountryApiResult;
-import com.tiltedev.springreactive.dto.result.CountryApiV5Response;
 import com.tiltedev.springreactive.exception.ApiNotFoundException;
+import com.tiltedev.springreactive.model.result.CountryApiResult;
+import com.tiltedev.springreactive.model.result.CountryApiV5Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,7 @@ public class CountryApiService {
         .get(
             countriesWebClient,
             PATH,
-            CountryApiV5Response.class,
+            CountryApiV5Result.class,
             uri -> uri.queryParam("codes.alpha_2", alpha2Code))
         .flatMap(response -> firstResult(PATH, response));
   }
@@ -33,11 +33,11 @@ public class CountryApiService {
   public Mono<CountryApiResult> fetchByName(String name) {
     log.debug("Fetching country by name: {}", name);
     return httpClient
-        .get(countriesWebClient, PATH, CountryApiV5Response.class, uri -> uri.queryParam("q", name))
+        .get(countriesWebClient, PATH, CountryApiV5Result.class, uri -> uri.queryParam("q", name))
         .flatMap(response -> firstResult(PATH, response));
   }
 
-  private static Mono<CountryApiResult> firstResult(String path, CountryApiV5Response response) {
+  private static Mono<CountryApiResult> firstResult(String path, CountryApiV5Result response) {
     var objects = response.getData() != null ? response.getData().getObjects() : null;
     if (objects == null || objects.isEmpty()) {
       return Mono.error(new ApiNotFoundException(path, "No country found"));

@@ -1,7 +1,7 @@
 package com.tiltedev.springreactive.graphql;
 
-import com.tiltedev.springreactive.dto.request.AddDestinationRequest;
-import com.tiltedev.springreactive.dto.response.DestinationResponse;
+import com.tiltedev.springreactive.model.request.AddDestinationRequest;
+import com.tiltedev.springreactive.model.response.DestinationResponse;
 import com.tiltedev.springreactive.service.DestinationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

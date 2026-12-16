@@ -1,7 +1,7 @@
 package com.tiltedev.springreactive.controller;
 
-import com.tiltedev.springreactive.dto.request.CitySearchRequest;
-import com.tiltedev.springreactive.dto.response.CitySearchResponse;
+import com.tiltedev.springreactive.model.request.CitySearchRequest;
+import com.tiltedev.springreactive.model.response.CitySearchResponse;
 import com.tiltedev.springreactive.service.CitySearchService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

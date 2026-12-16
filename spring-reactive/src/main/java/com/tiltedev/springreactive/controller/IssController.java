@@ -1,6 +1,6 @@
 package com.tiltedev.springreactive.controller;
 
-import com.tiltedev.springreactive.dto.response.IssResponse;
+import com.tiltedev.springreactive.model.response.IssResponse;
 import com.tiltedev.springreactive.service.IssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

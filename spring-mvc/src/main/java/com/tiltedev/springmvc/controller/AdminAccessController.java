@@ -1,14 +1,14 @@
 package com.tiltedev.springmvc.controller;
 
-import com.tiltedev.springmvc.dto.request.SetPermissionsRequest;
-import com.tiltedev.springmvc.dto.request.SetRolesRequest;
-import com.tiltedev.springmvc.dto.response.AdminRoleResponse;
-import com.tiltedev.springmvc.dto.response.AdminUserResponse;
 import com.tiltedev.springmvc.exception.ApiBadRequestException;
-import com.tiltedev.springmvc.security.AccessService;
-import com.tiltedev.springmvc.security.AppUser;
+import com.tiltedev.springmvc.model.projection.AppUser;
+import com.tiltedev.springmvc.model.request.SetPermissionsRequest;
+import com.tiltedev.springmvc.model.request.SetRolesRequest;
+import com.tiltedev.springmvc.model.response.AdminRoleResponse;
+import com.tiltedev.springmvc.model.response.AdminUserResponse;
 import com.tiltedev.springmvc.security.Permission;
 import com.tiltedev.springmvc.security.RequirePermission;
+import com.tiltedev.springmvc.service.AccessService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

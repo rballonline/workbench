@@ -29,8 +29,8 @@ public class ReactiveHttpClient {
   private static final Set<String> IDEMPOTENT_METHODS = Set.of("GET", "PUT", "DELETE");
 
   /**
-   * Reactor Context key {@link com.tiltedev.springreactive.controller.RequestLoggingFilter} writes
-   * the inbound request id under.
+   * Reactor Context key {@link com.tiltedev.springreactive.filter.RequestLoggingFilter} writes the
+   * inbound request id under.
    */
   public static final String REQUEST_ID_CONTEXT_KEY = "requestId";
 

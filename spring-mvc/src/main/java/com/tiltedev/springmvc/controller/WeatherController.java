@@ -1,6 +1,6 @@
 package com.tiltedev.springmvc.controller;
 
-import com.tiltedev.springmvc.dto.response.WeatherResponse;
+import com.tiltedev.springmvc.model.response.WeatherResponse;
 import com.tiltedev.springmvc.service.WeatherService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

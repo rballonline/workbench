@@ -1,8 +1,8 @@
 package com.tiltedev.springmvc.service;
 
-import com.tiltedev.springmvc.dto.result.CountryApiResult;
-import com.tiltedev.springmvc.dto.result.CountryApiV5Response;
 import com.tiltedev.springmvc.exception.ApiNotFoundException;
+import com.tiltedev.springmvc.model.result.CountryApiResult;
+import com.tiltedev.springmvc.model.result.CountryApiV5Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,7 @@ public class CountryApiService {
         httpClient.get(
             countriesRestClient,
             PATH,
-            CountryApiV5Response.class,
+            CountryApiV5Result.class,
             uri -> uri.queryParam("codes.alpha_2", alpha2Code));
     return firstResult(PATH, response);
   }
@@ -33,14 +33,11 @@ public class CountryApiService {
     log.debug("Fetching country by name: {}", name);
     var response =
         httpClient.get(
-            countriesRestClient,
-            PATH,
-            CountryApiV5Response.class,
-            uri -> uri.queryParam("q", name));
+            countriesRestClient, PATH, CountryApiV5Result.class, uri -> uri.queryParam("q", name));
     return firstResult(PATH, response);
   }
 
-  private static CountryApiResult firstResult(String path, CountryApiV5Response response) {
+  private static CountryApiResult firstResult(String path, CountryApiV5Result response) {
     var objects =
         response != null && response.getData() != null ? response.getData().getObjects() : null;
     if (objects == null || objects.isEmpty()) {

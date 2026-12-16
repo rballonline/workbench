@@ -1,8 +1,8 @@
 package com.tiltedev.springreactive.controller;
 
-import com.tiltedev.springreactive.dto.request.ChatRequest;
-import com.tiltedev.springreactive.dto.request.ValidateKeyRequest;
-import com.tiltedev.springreactive.dto.response.ApiKeyValidationResponse;
+import com.tiltedev.springreactive.model.request.ChatRequest;
+import com.tiltedev.springreactive.model.request.ValidateKeyRequest;
+import com.tiltedev.springreactive.model.response.ApiKeyValidationResponse;
 import com.tiltedev.springreactive.service.AiChatService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
