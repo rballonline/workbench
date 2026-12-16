@@ -5,33 +5,31 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class GatewayHeaders {
 
+  @Value("${app.auth.headers.user-id:X-User-Id}")
   private final String userId;
-  private final String firstName;
-  private final String lastName;
-  private final String displayName;
-  private final String email;
-  private final String roles;
 
-  public GatewayHeaders(
-      @Value("${app.auth.headers.user-id:X-User-Id}") String userId,
-      @Value("${app.auth.headers.first-name:X-First-Name}") String firstName,
-      @Value("${app.auth.headers.last-name:X-Last-Name}") String lastName,
-      @Value("${app.auth.headers.display-name:X-Display-Name}") String displayName,
-      @Value("${app.auth.headers.email:X-Email}") String email,
-      @Value("${app.auth.headers.roles:X-Roles}") String roles) {
-    this.userId = userId;
-    this.firstName = firstName;
-    this.lastName = lastName;
-    this.displayName = displayName;
-    this.email = email;
-    this.roles = roles;
-  }
+  @Value("${app.auth.headers.first-name:X-First-Name}")
+  private final String firstName;
+
+  @Value("${app.auth.headers.last-name:X-Last-Name}")
+  private final String lastName;
+
+  @Value("${app.auth.headers.display-name:X-Display-Name}")
+  private final String displayName;
+
+  @Value("${app.auth.headers.email:X-Email}")
+  private final String email;
+
+  @Value("${app.auth.headers.roles:X-Roles}")
+  private final String roles;
 
   public Optional<GatewayUser> read(HttpServletRequest request) {
     return value(request, userId)
