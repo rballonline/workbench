@@ -1,6 +1,6 @@
 package com.tiltedev.springmvc.controller;
 
-import com.tiltedev.springmvc.dto.result.CountryApiResult;
+import com.tiltedev.springmvc.model.result.CountryApiResult;
 import com.tiltedev.springmvc.service.CountryApiService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,8 +1,8 @@
 package com.tiltedev.springmvc.controller;
 
-import com.tiltedev.springmvc.dto.request.ChatRequest;
-import com.tiltedev.springmvc.dto.request.ValidateKeyRequest;
-import com.tiltedev.springmvc.dto.response.ApiKeyValidationResponse;
+import com.tiltedev.springmvc.model.request.ChatRequest;
+import com.tiltedev.springmvc.model.request.ValidateKeyRequest;
+import com.tiltedev.springmvc.model.response.ApiKeyValidationResponse;
 import com.tiltedev.springmvc.service.AiChatService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -26,19 +26,20 @@ A collaborative travel wishlist. Users search for cities, pick one, and add it t
 ```
 com.tiltedev.springmvc/
 ├── config/         WebSocketConfig, RestClientConfig, SecurityConfig, JdbcConfig, JacksonConfig, OpenApiConfig
-├── controller/     REST controllers + GlobalExceptionHandler + RequestLoggingFilter
+├── controller/     REST controllers + GlobalExceptionHandler
+├── filter/         RequestLoggingFilter, GatewayAuthenticationFilter
 ├── graphql/        GraphQL controller (@QueryMapping, @MutationMapping)
 ├── mcp/            TravelMcpTools - wraps services as MCP tools (@McpTool)
 ├── websocket/      LiveUpdateWebSocketHandler
-├── service/        Business logic + external API services + BlockingHttpClient (only place that calls RestClient)
+├── service/        Business logic (incl. AccessService) + external API services + BlockingHttpClient (only place that calls RestClient)
 ├── repository/     DestinationRepository, CountryRepository (Spring Data JDBC)
-├── model/          Destination, Country (Spring Data JDBC entities)
-├── dto/
-│   ├── request/    *Request - validated inbound objects from clients
-│   ├── response/   *Response - outbound objects to clients
-│   ├── projection/ DestinationWithCountry - internal DB join result
-│   ├── result/     *Result - raw external API response shapes
-│   └── event/      DestinationEvent - WebSocket broadcast payload
+├── model/          every data type; the folder is chosen by where its data comes from or goes to
+│   ├── entity/     Destination, Country - one class per table (Spring Data JDBC)
+│   ├── request/    *Request - validated inbound objects from our clients
+│   ├── response/   *Response - outbound objects to our clients (the API contract)
+│   ├── projection/ DestinationWithCountry, AppUser - read from our DB but not a table (joins, assembled principals)
+│   ├── result/     *Result - raw response shapes from third-party APIs
+│   └── event/      DestinationEvent, PendingDeleteConfirmation - pushed to subscribers (WebSocket, SSE)
 └── exception/      ApiException hierarchy (9 typed exceptions)
 ```
 

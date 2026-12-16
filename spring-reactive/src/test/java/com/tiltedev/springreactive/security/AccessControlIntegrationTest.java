@@ -3,6 +3,8 @@ package com.tiltedev.springreactive.security;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tiltedev.springreactive.AbstractIntegrationTest;
+import com.tiltedev.springreactive.service.AccessService;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +16,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.server.ServerWebExchange;
-import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 @AutoConfigureWebTestClient
@@ -23,11 +24,17 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   static final AtomicReference<String> CARD = new AtomicReference<>();
 
   @TestConfiguration
-  static class SwitchableCard {
+  static class SwitchableUser {
     @Bean
     @Primary
-    CardReader switchableCardReader() {
-      return (ServerWebExchange exchange) -> Mono.justOrEmpty(CARD.get());
+    GatewayHeaders switchableGatewayHeaders() {
+      return new GatewayHeaders("a", "b", "c", "d", "e", "f") {
+        @Override
+        public Optional<GatewayUser> read(ServerWebExchange exchange) {
+          return Optional.ofNullable(CARD.get())
+              .map(id -> new GatewayUser(id, null, null, id, null, Set.of("VIEWER")));
+        }
+      };
     }
   }
 
@@ -49,17 +56,17 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void noCardIs401() {
+  void noUserIs401() {
     get(null, "/api/me").expectStatus().isUnauthorized();
   }
 
   @Test
-  void unknownCardIs401() {
+  void unknownUserIs401() {
     get("mallory", "/api/me").expectStatus().isUnauthorized();
   }
 
   @Test
-  void meReturnsRolesAndPermissionsFromTheDatabase() {
+  void meReturnsHeaderRolesAndDatabasePermissions() {
     get("bob", "/api/me")
         .expectStatus()
         .isOk()
@@ -143,13 +150,14 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findUserCollectsRolesAndPermissions() {
-    var user = accessService.findUser("carol").block();
-
-    assertThat(user.name()).isEqualTo("Carol Editor");
-    assertThat(user.roles()).containsExactly("EDITOR");
-    assertThat(user.permissions())
+  void findPermissionsResolvesThroughTheUsersRoles() {
+    assertThat(accessService.findPermissions("carol").block())
         .containsExactlyInAnyOrder(Permission.DESTINATION_READ, Permission.DESTINATION_WRITE);
+  }
+
+  @Test
+  void findPermissionsIsEmptyForUnknownUser() {
+    assertThat(accessService.findPermissions("mallory").block()).isNull();
   }
 
   @Test

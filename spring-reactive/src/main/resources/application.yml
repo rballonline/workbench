@@ -35,7 +35,8 @@ spring:
 
 app:
   auth:
-    card-id-header: ${AUTH_CARD_ID_HEADER:X-Card-Id}
+    headers:
+      user-id: ${AUTH_USER_ID_HEADER:X-User-Id}
   iss:
     poll-interval: 30s
   restcountries:

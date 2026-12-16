@@ -1,6 +1,6 @@
 package com.tiltedev.springreactive.controller;
 
-import com.tiltedev.springreactive.dto.result.CountryApiResult;
+import com.tiltedev.springreactive.model.result.CountryApiResult;
 import com.tiltedev.springreactive.service.CountryApiService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

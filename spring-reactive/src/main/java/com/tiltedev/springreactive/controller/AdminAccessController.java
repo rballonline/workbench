@@ -1,14 +1,14 @@
 package com.tiltedev.springreactive.controller;
 
-import com.tiltedev.springreactive.dto.request.SetPermissionsRequest;
-import com.tiltedev.springreactive.dto.request.SetRolesRequest;
-import com.tiltedev.springreactive.dto.response.AdminRoleResponse;
-import com.tiltedev.springreactive.dto.response.AdminUserResponse;
 import com.tiltedev.springreactive.exception.ApiBadRequestException;
-import com.tiltedev.springreactive.security.AccessService;
-import com.tiltedev.springreactive.security.AppUser;
+import com.tiltedev.springreactive.model.projection.AppUser;
+import com.tiltedev.springreactive.model.request.SetPermissionsRequest;
+import com.tiltedev.springreactive.model.request.SetRolesRequest;
+import com.tiltedev.springreactive.model.response.AdminRoleResponse;
+import com.tiltedev.springreactive.model.response.AdminUserResponse;
 import com.tiltedev.springreactive.security.Permission;
 import com.tiltedev.springreactive.security.RequirePermission;
+import com.tiltedev.springreactive.service.AccessService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

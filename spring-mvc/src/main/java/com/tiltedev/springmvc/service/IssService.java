@@ -1,7 +1,7 @@
 package com.tiltedev.springmvc.service;
 
-import com.tiltedev.springmvc.dto.response.IssResponse;
-import com.tiltedev.springmvc.dto.result.IssApiResult;
+import com.tiltedev.springmvc.model.response.IssResponse;
+import com.tiltedev.springmvc.model.result.IssApiResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

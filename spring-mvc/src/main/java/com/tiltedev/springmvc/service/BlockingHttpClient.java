@@ -28,7 +28,7 @@ public class BlockingHttpClient {
 
   private static final Set<String> IDEMPOTENT_METHODS = Set.of("GET", "PUT", "DELETE");
 
-  /** MDC key {@link com.tiltedev.springmvc.controller.RequestLoggingFilter} writes the id under. */
+  /** MDC key {@link com.tiltedev.springmvc.filter.RequestLoggingFilter} writes the id under. */
   public static final String REQUEST_ID_MDC_KEY = "requestId";
 
   private final HttpClientConfig properties;

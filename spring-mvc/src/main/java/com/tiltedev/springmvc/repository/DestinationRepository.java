@@ -1,6 +1,6 @@
 package com.tiltedev.springmvc.repository;
 
-import com.tiltedev.springmvc.model.Destination;
+import com.tiltedev.springmvc.model.entity.Destination;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 

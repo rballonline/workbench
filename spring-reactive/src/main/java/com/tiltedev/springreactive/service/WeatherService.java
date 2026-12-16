@@ -1,9 +1,9 @@
 package com.tiltedev.springreactive.service;
 
-import com.tiltedev.springreactive.dto.response.WeatherResponse;
-import com.tiltedev.springreactive.dto.result.ForecastResult;
-import com.tiltedev.springreactive.dto.result.GeocodingResult;
 import com.tiltedev.springreactive.exception.ApiNotFoundException;
+import com.tiltedev.springreactive.model.response.WeatherResponse;
+import com.tiltedev.springreactive.model.result.ForecastResult;
+import com.tiltedev.springreactive.model.result.GeocodingResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

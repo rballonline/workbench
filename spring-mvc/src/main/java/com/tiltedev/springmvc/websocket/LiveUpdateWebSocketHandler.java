@@ -2,7 +2,7 @@ package com.tiltedev.springmvc.websocket;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tiltedev.springmvc.dto.event.DestinationEvent;
+import com.tiltedev.springmvc.model.event.DestinationEvent;
 import com.tiltedev.springmvc.service.IssService;
 import java.io.IOException;
 import java.util.Set;

@@ -26,19 +26,20 @@ A collaborative travel wishlist. Users search for cities, pick one, and add it t
 ```
 com.tiltedev.springreactive/
 ├── config/         WebSocketConfig, WebClientConfig, SecurityConfig, OpenApiConfig
-├── controller/     REST controllers + GlobalExceptionHandler + RequestLoggingFilter
+├── controller/     REST controllers + GlobalExceptionHandler
+├── filter/         RequestLoggingFilter, GatewayAuthenticationFilter
 ├── graphql/        GraphQL controller (@QueryMapping, @MutationMapping)
 ├── mcp/            TravelMcpTools - wraps services as MCP tools (@McpTool)
 ├── websocket/      LiveUpdateWebSocketHandler
-├── service/        Business logic + external API services + ReactiveHttpClient (only place that calls WebClient)
+├── service/        Business logic (incl. AccessService) + external API services + ReactiveHttpClient (only place that calls WebClient)
 ├── repository/     DestinationRepository, CountryRepository (R2DBC)
-├── model/          Destination, Country (R2DBC entities)
-├── dto/
-│   ├── request/    *Request - validated inbound objects from clients
-│   ├── response/   *Response - outbound objects to clients
-│   ├── projection/ DestinationWithCountry - internal DB join result
-│   ├── result/     *Result - raw external API response shapes
-│   └── event/      DestinationEvent - WebSocket broadcast payload
+├── model/          every data type; the folder is chosen by where its data comes from or goes to
+│   ├── entity/     Destination, Country - one class per table (R2DBC)
+│   ├── request/    *Request - validated inbound objects from our clients
+│   ├── response/   *Response - outbound objects to our clients (the API contract)
+│   ├── projection/ DestinationWithCountry, AppUser - read from our DB but not a table (joins, assembled principals)
+│   ├── result/     *Result - raw response shapes from third-party APIs
+│   └── event/      DestinationEvent, PendingDeleteConfirmation - pushed to subscribers (WebSocket, SSE)
 └── exception/      ApiException hierarchy (9 typed exceptions)
 ```
 

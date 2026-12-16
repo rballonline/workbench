@@ -2,7 +2,8 @@ package com.tiltedev.springmvc.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tiltedev.springmvc.dto.response.MeResponse;
+import com.tiltedev.springmvc.model.projection.AppUser;
+import com.tiltedev.springmvc.model.response.MeResponse;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,10 @@ class PermissionTest {
 
   @Test
   void meResponseCopiesTheUser() {
-    var user = new AppUser("bob", "Bob", Set.of("VIEWER"), Set.of(Permission.DESTINATION_READ));
+    var user =
+        new AppUser(
+            new GatewayUser("bob", null, null, "Bob", null, Set.of("VIEWER")),
+            Set.of(Permission.DESTINATION_READ));
 
     var me = MeResponse.from(user);
 

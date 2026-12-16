@@ -1,7 +1,7 @@
 package com.tiltedev.springreactive.controller;
 
-import com.tiltedev.springreactive.dto.request.AddDestinationRequest;
-import com.tiltedev.springreactive.dto.response.DestinationResponse;
+import com.tiltedev.springreactive.model.request.AddDestinationRequest;
+import com.tiltedev.springreactive.model.response.DestinationResponse;
 import com.tiltedev.springreactive.security.Permission;
 import com.tiltedev.springreactive.security.RequirePermission;
 import com.tiltedev.springreactive.service.DestinationService;

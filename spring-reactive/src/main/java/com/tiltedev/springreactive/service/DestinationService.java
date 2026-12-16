@@ -1,11 +1,11 @@
 package com.tiltedev.springreactive.service;
 
-import com.tiltedev.springreactive.dto.event.DestinationEvent;
-import com.tiltedev.springreactive.dto.projection.DestinationWithCountry;
-import com.tiltedev.springreactive.dto.request.AddDestinationRequest;
-import com.tiltedev.springreactive.dto.response.CountryResponse;
-import com.tiltedev.springreactive.dto.response.DestinationResponse;
-import com.tiltedev.springreactive.model.Destination;
+import com.tiltedev.springreactive.model.entity.Destination;
+import com.tiltedev.springreactive.model.event.DestinationEvent;
+import com.tiltedev.springreactive.model.projection.DestinationWithCountry;
+import com.tiltedev.springreactive.model.request.AddDestinationRequest;
+import com.tiltedev.springreactive.model.response.CountryResponse;
+import com.tiltedev.springreactive.model.response.DestinationResponse;
 import com.tiltedev.springreactive.repository.DestinationCountryRepository;
 import com.tiltedev.springreactive.repository.DestinationRepository;
 import lombok.RequiredArgsConstructor;

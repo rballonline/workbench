@@ -1,12 +1,12 @@
 package com.tiltedev.springmvc.ai;
 
-import com.tiltedev.springmvc.dto.event.PendingDeleteConfirmation;
-import com.tiltedev.springmvc.dto.request.AddDestinationRequest;
-import com.tiltedev.springmvc.dto.response.CitySearchResponse;
-import com.tiltedev.springmvc.dto.response.DestinationResponse;
-import com.tiltedev.springmvc.dto.response.IssResponse;
-import com.tiltedev.springmvc.dto.response.WeatherResponse;
-import com.tiltedev.springmvc.dto.result.CountryApiResult;
+import com.tiltedev.springmvc.model.event.PendingDeleteConfirmation;
+import com.tiltedev.springmvc.model.request.AddDestinationRequest;
+import com.tiltedev.springmvc.model.response.CitySearchResponse;
+import com.tiltedev.springmvc.model.response.DestinationResponse;
+import com.tiltedev.springmvc.model.response.IssResponse;
+import com.tiltedev.springmvc.model.response.WeatherResponse;
+import com.tiltedev.springmvc.model.result.CountryApiResult;
 import com.tiltedev.springmvc.service.CitySearchService;
 import com.tiltedev.springmvc.service.CountryApiService;
 import com.tiltedev.springmvc.service.DestinationService;

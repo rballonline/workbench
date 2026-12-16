@@ -1,8 +1,8 @@
 package com.tiltedev.springreactive.service;
 
 import com.tiltedev.springreactive.config.IssProperties;
-import com.tiltedev.springreactive.dto.response.IssResponse;
-import com.tiltedev.springreactive.dto.result.IssApiResult;
+import com.tiltedev.springreactive.model.response.IssResponse;
+import com.tiltedev.springreactive.model.result.IssApiResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

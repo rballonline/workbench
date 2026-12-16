@@ -1,7 +1,7 @@
 package com.tiltedev.springmvc.controller;
 
-import com.tiltedev.springmvc.dto.request.CitySearchRequest;
-import com.tiltedev.springmvc.dto.response.CitySearchResponse;
+import com.tiltedev.springmvc.model.request.CitySearchRequest;
+import com.tiltedev.springmvc.model.response.CitySearchResponse;
 import com.tiltedev.springmvc.service.CitySearchService;
 import jakarta.validation.Valid;
 import java.util.List;

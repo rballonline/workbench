@@ -1,7 +1,7 @@
 package com.tiltedev.springmvc.service;
 
-import com.tiltedev.springmvc.dto.response.CitySearchResponse;
-import com.tiltedev.springmvc.dto.result.GeocodingResult;
+import com.tiltedev.springmvc.model.response.CitySearchResponse;
+import com.tiltedev.springmvc.model.result.GeocodingResult;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

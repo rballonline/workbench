@@ -1,6 +1,6 @@
 package com.tiltedev.springmvc.config;
 
-import com.tiltedev.springmvc.security.CardAuthenticationFilter;
+import com.tiltedev.springmvc.filter.GatewayAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -25,14 +25,14 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain securityFilterChain(
-      HttpSecurity http, CardAuthenticationFilter cardAuthenticationFilter) throws Exception {
+      HttpSecurity http, GatewayAuthenticationFilter gatewayAuthenticationFilter) throws Exception {
     return http.csrf(
             AbstractHttpConfigurer
                 ::disable) // stateless API - no session cookies, so no CSRF surface
         .httpBasic(AbstractHttpConfigurer::disable)
         .formLogin(AbstractHttpConfigurer::disable)
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .addFilterBefore(cardAuthenticationFilter, AnonymousAuthenticationFilter.class)
+        .addFilterBefore(gatewayAuthenticationFilter, AnonymousAuthenticationFilter.class)
         .exceptionHandling(
             e ->
                 e.authenticationEntryPoint(
@@ -44,8 +44,8 @@ public class SecurityConfig {
   }
 
   @Bean
-  public FilterRegistrationBean<CardAuthenticationFilter> cardFilterRegistration(
-      CardAuthenticationFilter filter) {
+  public FilterRegistrationBean<GatewayAuthenticationFilter> gatewayFilterRegistration(
+      GatewayAuthenticationFilter filter) {
     var registration = new FilterRegistrationBean<>(filter);
     registration.setEnabled(false);
     return registration;

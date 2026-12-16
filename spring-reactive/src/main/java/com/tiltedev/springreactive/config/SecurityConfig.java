@@ -1,6 +1,6 @@
 package com.tiltedev.springreactive.config;
 
-import com.tiltedev.springreactive.security.CardAuthenticationFilter;
+import com.tiltedev.springreactive.filter.GatewayAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -22,13 +22,13 @@ public class SecurityConfig {
 
   @Bean
   public SecurityWebFilterChain securityWebFilterChain(
-      ServerHttpSecurity http, CardAuthenticationFilter cardAuthenticationFilter) {
+      ServerHttpSecurity http, GatewayAuthenticationFilter gatewayAuthenticationFilter) {
     return http.csrf(
             ServerHttpSecurity.CsrfSpec
                 ::disable) // stateless API - no session cookies, so no CSRF surface
         .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
         .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-        .addFilterAt(cardAuthenticationFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+        .addFilterAt(gatewayAuthenticationFilter, SecurityWebFiltersOrder.AUTHENTICATION)
         .exceptionHandling(
             e ->
                 e.authenticationEntryPoint(
