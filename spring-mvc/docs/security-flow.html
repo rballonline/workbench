@@ -69,7 +69,7 @@ sequenceDiagram
 <h2>Where identity comes from</h2>
 <p>In a real deployment the gateway authenticates the smart card and adds headers to every request:
 <code>X-User-Id</code> (required), <code>X-First-Name</code>, <code>X-Last-Name</code>, <code>X-Display-Name</code>,
-<code>X-Email</code>, <code>X-Roles</code> (comma-separated). Roles are informational; permissions are always looked up
+<code>X-Email</code>, <code>X-Roles</code> (JSON string array, e.g. <code>["ADMIN"]</code>; anything else means no roles). Roles are informational; permissions are always looked up
 in the DB by user id. The browser never sets the header, which is why it is absent from the dev tools Network tab.
 In dev, the proxies play the gateway:</p>
 <ul>
