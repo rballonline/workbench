@@ -32,7 +32,7 @@ Outcomes: no user-id header or unknown user -> 401 on `/api/**`; known user with
 
 ## Where the identity comes from
 
-In the real deployment a gateway authenticates the smart card and adds headers to every request: `X-User-Id` (required), `X-First-Name`, `X-Last-Name`, `X-Display-Name`, `X-Email`, `X-Roles` (comma-separated). Roles are informational; permissions are looked up in the DB by user id. The browser never
+In the real deployment a gateway authenticates the smart card and adds headers to every request: `X-User-Id` (required), `X-First-Name`, `X-Last-Name`, `X-Display-Name`, `X-Email`, `X-Roles` (JSON string array, e.g. `["ADMIN"]`; anything else means no roles). Roles are informational; permissions are looked up in the DB by user id. The browser never
 sets it, which is why it is absent in the dev tools Network tab. Here the dev proxies play the gateway:
 
 - Vite (`vue-app/vite.config.*`), Angular (`angular-app/proxy.conf.js`): `USER_ID=bob npm run dev` / `USER_ID=bob npm start`

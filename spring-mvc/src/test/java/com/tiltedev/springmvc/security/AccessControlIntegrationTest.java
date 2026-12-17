@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.tiltedev.springmvc.AbstractIntegrationTest;
 import com.tiltedev.springmvc.service.AccessService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.Set;
@@ -36,7 +37,7 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
     @Bean
     @Primary
     GatewayHeaders switchableGatewayHeaders() {
-      return new GatewayHeaders("a", "b", "c", "d", "e", "f") {
+      return new GatewayHeaders("a", "b", "c", "d", "e", "f", new ObjectMapper()) {
         @Override
         public Optional<GatewayUser> read(HttpServletRequest request) {
           return Optional.ofNullable(CARD.get())

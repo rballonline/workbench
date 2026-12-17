@@ -1,5 +1,7 @@
 package com.tiltedev.springmvc.security;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Optional;
@@ -31,6 +33,8 @@ public class GatewayHeaders {
   @Value("${app.auth.headers.roles:X-Roles}")
   private final String roles;
 
+  private final ObjectMapper objectMapper;
+
   public Optional<GatewayUser> read(HttpServletRequest request) {
     var id = request.getHeader(userId);
     if (id == null || id.isBlank()) {
@@ -48,12 +52,20 @@ public class GatewayHeaders {
 
   private Set<String> roles(HttpServletRequest request) {
     var v = request.getHeader(roles);
-    if (v == null) {
+    if (v == null || v.isBlank()) {
       return Set.of();
     }
-    return Arrays.stream(v.split(","))
-        .map(String::trim)
-        .filter(r -> !r.isEmpty())
-        .collect(Collectors.toUnmodifiableSet());
+    try {
+      var parsed = objectMapper.readValue(v, String[].class);
+      if (parsed == null) {
+        return Set.of();
+      }
+      return Arrays.stream(parsed)
+          .filter(r -> r != null && !r.isBlank())
+          .map(String::trim)
+          .collect(Collectors.toUnmodifiableSet());
+    } catch (JsonProcessingException e) {
+      return Set.of();
+    }
   }
 }

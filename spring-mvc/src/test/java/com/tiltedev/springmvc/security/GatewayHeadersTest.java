@@ -2,14 +2,19 @@ package com.tiltedev.springmvc.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 class GatewayHeadersTest {
 
   private final GatewayHeaders headers =
       new GatewayHeaders(
-          "X-User-Id", "X-First-Name", "X-Last-Name", "X-Display-Name", "X-Email", "X-Roles");
+          "X-User-Id", "X-First-Name", "X-Last-Name", "X-Display-Name", "X-Email", "X-Roles",
+          new ObjectMapper());
 
   private MockHttpServletRequest exchange(String... nameValuePairs) {
     var request = new MockHttpServletRequest("GET", "/api/me");
@@ -30,7 +35,7 @@ class GatewayHeadersTest {
                     "X-Last-Name", "Viewer",
                     "X-Display-Name", "Bob V",
                     "x-email", "bob@example.com",
-                    "X-Roles", "VIEWER, EDITOR,"))
+                    "X-Roles", "[\"VIEWER\", \"EDITOR\"]"))
             .orElseThrow();
 
     assertThat(user)
@@ -41,7 +46,7 @@ class GatewayHeadersTest {
                 "Viewer",
                 "Bob V",
                 "bob@example.com",
-                java.util.Set.of("VIEWER", "EDITOR")));
+                Set.of("VIEWER", "EDITOR")));
   }
 
   @Test
@@ -61,8 +66,61 @@ class GatewayHeadersTest {
 
   @Test
   void headerNamesAreConfigurable() {
-    var custom = new GatewayHeaders("user-id", "f", "l", "d", "e", "r");
+    var custom = new GatewayHeaders("user-id", "f", "l", "d", "e", "r", new ObjectMapper());
 
     assertThat(custom.read(exchange("user-id", "alice")).orElseThrow().userId()).isEqualTo("alice");
+  }
+
+  private Set<String> rolesOf(String value) {
+    return headers.read(exchange("X-User-Id", "bob", "X-Roles", value)).orElseThrow().roles();
+  }
+
+  @Test
+  void singleQuotedRole() {
+    assertThat(rolesOf("[\"Admin\"]")).containsExactly("Admin");
+  }
+
+  @Test
+  void multipleRolesWithWhitespaceInsideAndOutsideQuotes() {
+    assertThat(rolesOf("[ \"Role 1 \", \" Role 2\", \" Role 3 \", \"Role 4\"  ]"))
+        .containsExactlyInAnyOrder("Role 1", "Role 2", "Role 3", "Role 4");
+  }
+
+  @Test
+  void duplicatesCollapse() {
+    assertThat(rolesOf("[\"A\",\"A\", \" A \"]")).containsExactly("A");
+  }
+
+  @Test
+  void blankAndNullElementsAreDropped() {
+    assertThat(rolesOf("[\"Admin\", \"\", \"  \", null]")).containsExactly("Admin");
+  }
+
+  @Test
+  void emptyArrayIsNoRoles() {
+    assertThat(rolesOf("[]")).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "Admin",
+        "[Admin]",
+        "[Admin,AnotherRole]",
+        "Admin,Other",
+        "\"Admin\"",
+        "[\"Admin\"",
+        "{\"roles\":[\"Admin\"]}",
+        "null",
+        "",
+        "  "
+      })
+  void anythingThatIsNotAJsonStringArrayIsNoRoles(String value) {
+    assertThat(rolesOf(value)).isEmpty();
+  }
+
+  @Test
+  void missingRolesHeaderIsNoRoles() {
+    assertThat(headers.read(exchange("X-User-Id", "bob")).orElseThrow().roles()).isEmpty();
   }
 }

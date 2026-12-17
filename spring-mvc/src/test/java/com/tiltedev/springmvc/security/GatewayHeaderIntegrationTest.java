@@ -34,7 +34,7 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void headerCannotGrantMorePermissionsThanTheDatabase() throws Exception {
-    mvc.perform(get("/api/admin/users").header("X-User-Id", "bob").header("X-Roles", "ADMIN"))
+    mvc.perform(get("/api/admin/users").header("X-User-Id", "bob").header("X-Roles", "[\"ADMIN\"]"))
         .andExpect(status().isForbidden());
   }
 }
