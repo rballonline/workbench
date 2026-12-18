@@ -15,7 +15,7 @@ const alice: Me = {
   roles: ['ADMIN'],
   permissions: ['DESTINATION_READ', 'PERMISSIONS_MANAGE'],
 }
-const bob: Me = { id: 'bob', name: 'Bob', roles: ['VIEWER'], permissions: ['DESTINATION_READ'] }
+const bob: Me = { id: 'bob', name: 'Bob', roles: ['VIEWER'], permissions: ['DESTINATION_READ'], locationIds: [] }
 
 describe('permissions route guard', () => {
   beforeEach(async () => {

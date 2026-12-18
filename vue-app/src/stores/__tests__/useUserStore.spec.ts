@@ -6,7 +6,7 @@ import { useUserStore } from '@/stores/useUserStore'
 const getMe = vi.fn()
 vi.mock('@/composables/useApi', () => ({ useApi: () => ({ getMe }) }))
 
-const bob: Me = { id: 'bob', name: 'Bob', roles: ['VIEWER'], permissions: ['DESTINATION_READ'] }
+const bob: Me = { id: 'bob', name: 'Bob', roles: ['VIEWER'], permissions: ['DESTINATION_READ'], locationIds: [] }
 
 describe('useUserStore access', () => {
   beforeEach(() => {

@@ -42,6 +42,21 @@ describe('ApiService access endpoints', () => {
     await result;
   });
 
+  it('lists admin locations', async () => {
+    const locations = api.listAdminLocations();
+    http.expectOne('/api/admin/locations').flush([{ id: 1, name: 'Europe' }]);
+    expect(await locations).toEqual([{ id: 1, name: 'Europe' }]);
+  });
+
+  it('setUserLocations PUTs the location ids with the card id url-encoded', async () => {
+    const result = api.setUserLocations('a/b', [1, 2]);
+    const req = http.expectOne('/api/admin/users/a%2Fb/locations');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ locationIds: [1, 2] });
+    req.flush(null);
+    await result;
+  });
+
   it('setRolePermissions PUTs the permissions', async () => {
     const result = api.setRolePermissions('VIEWER', ['DESTINATION_READ']);
     const req = http.expectOne('/api/admin/roles/VIEWER/permissions');

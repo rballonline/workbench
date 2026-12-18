@@ -1,17 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import type { AdminRole, AdminUser } from '@shared/types';
+import type { AdminRole, AdminUser, Location } from '@shared/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, ApiService } from '../core/services/api.service';
 import { PermissionsStore } from './permissions.store';
 import { UserStore } from './user.store';
 
-const users: AdminUser[] = [{ id: 'bob', name: 'Bob', roles: ['VIEWER'] }];
+const users: AdminUser[] = [
+  { id: 'bob', name: 'Bob', roles: ['VIEWER'], locations: [{ id: 1, name: 'Europe' }] }
+];
+const locations: Location[] = [
+  { id: 1, name: 'Europe' },
+  { id: 2, name: 'Asia' }
+];
 const roles: AdminRole[] = [{ name: 'VIEWER', permissions: ['DESTINATION_READ'] }];
 
 describe('PermissionsStore', () => {
   const api = {
     listAdminUsers: vi.fn(),
     listAdminRoles: vi.fn(),
+    listAdminLocations: vi.fn(),
+    setUserLocations: vi.fn(),
     setUserRoles: vi.fn(),
     setRolePermissions: vi.fn(),
     classifyError: vi.fn((e: Error) => ({ kind: 'other', detail: e.message }))
@@ -24,6 +32,8 @@ describe('PermissionsStore', () => {
     userStore.loadMe.mockReset();
     api.listAdminUsers.mockResolvedValue(users);
     api.listAdminRoles.mockResolvedValue(roles);
+    api.listAdminLocations.mockResolvedValue(locations);
+    api.setUserLocations.mockResolvedValue(undefined);
     api.setUserRoles.mockResolvedValue(undefined);
     api.setRolePermissions.mockResolvedValue(undefined);
     TestBed.configureTestingModule({
@@ -40,6 +50,7 @@ describe('PermissionsStore', () => {
 
     expect(store.users()).toEqual(users);
     expect(store.roles()).toEqual(roles);
+    expect(store.locations()).toEqual(locations);
     expect(store.error()).toBeNull();
   });
 
@@ -67,6 +78,20 @@ describe('PermissionsStore', () => {
     await store.toggleRolePermission(roles[0], 'DESTINATION_READ');
 
     expect(api.setRolePermissions).toHaveBeenCalledWith('VIEWER', []);
+  });
+
+  it('adds a location to a user, reloads, and refreshes /me', async () => {
+    await store.toggleUserLocation(users[0], 2);
+
+    expect(api.setUserLocations).toHaveBeenCalledWith('bob', [1, 2]);
+    expect(api.listAdminUsers).toHaveBeenCalledTimes(1);
+    expect(userStore.loadMe).toHaveBeenCalled();
+  });
+
+  it('removes a location from a user', async () => {
+    await store.toggleUserLocation(users[0], 1);
+
+    expect(api.setUserLocations).toHaveBeenCalledWith('bob', []);
   });
 
   it('records the error when a save is rejected, then clears it on the next action', async () => {

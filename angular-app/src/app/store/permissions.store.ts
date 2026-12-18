@@ -1,5 +1,5 @@
 import { Injectable, signal, inject } from '@angular/core';
-import type { AdminRole, AdminUser, Permission } from '@shared/types';
+import type { AdminRole, AdminUser, Location, Permission } from '@shared/types';
 import { ApiService, type ApiFailure } from '../core/services/api.service';
 import { UserStore } from './user.store';
 
@@ -10,17 +10,24 @@ export class PermissionsStore {
 
   private readonly _users = signal<AdminUser[]>([]);
   private readonly _roles = signal<AdminRole[]>([]);
+  private readonly _locations = signal<Location[]>([]);
   private readonly _error = signal<ApiFailure | null>(null);
 
   readonly users = this._users.asReadonly();
   readonly roles = this._roles.asReadonly();
+  readonly locations = this._locations.asReadonly();
   readonly error = this._error.asReadonly();
 
   async load(): Promise<void> {
     await this.run(async () => {
-      const [users, roles] = await Promise.all([this.api.listAdminUsers(), this.api.listAdminRoles()]);
+      const [users, roles, locations] = await Promise.all([
+        this.api.listAdminUsers(),
+        this.api.listAdminRoles(),
+        this.api.listAdminLocations()
+      ]);
       this._users.set(users);
       this._roles.set(roles);
+      this._locations.set(locations);
     });
   }
 
@@ -28,6 +35,15 @@ export class PermissionsStore {
     const roles = user.roles.includes(role) ? user.roles.filter(r => r !== role) : [...user.roles, role];
     if (await this.run(() => this.api.setUserRoles(user.id, roles))) {
       await this.load();
+    }
+  }
+
+  async toggleUserLocation(user: AdminUser, locationId: number): Promise<void> {
+    const current = user.locations.map(l => l.id);
+    const next = current.includes(locationId) ? current.filter(id => id !== locationId) : [...current, locationId];
+    if (await this.run(() => this.api.setUserLocations(user.id, next))) {
+      await this.load();
+      await this.userStore.loadMe();
     }
   }
 

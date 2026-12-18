@@ -1,14 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import type { AdminRole, AdminUser, Me } from '@shared/types';
+import type { AdminRole, AdminUser, Location, Me } from '@shared/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionsStore } from '../store/permissions.store';
 import { UserStore } from '../store/user.store';
 import { PermissionsComponent } from './permissions.component';
 
 const users: AdminUser[] = [
-  { id: 'alice', name: 'Alice Admin', roles: ['ADMIN'] },
-  { id: 'bob', name: 'Bob Viewer', roles: ['VIEWER'] }
+  { id: 'alice', name: 'Alice Admin', roles: ['ADMIN'], locations: [{ id: 1, name: 'Europe' }] },
+  { id: 'bob', name: 'Bob Viewer', roles: ['VIEWER'], locations: [] }
+];
+const locations: Location[] = [
+  { id: 1, name: 'Europe' },
+  { id: 2, name: 'Asia' }
 ];
 const roles: AdminRole[] = [
   { name: 'ADMIN', permissions: ['DESTINATION_READ', 'PERMISSIONS_MANAGE'] },
@@ -19,12 +23,14 @@ describe('PermissionsComponent', () => {
   const store = {
     users: signal(users),
     roles: signal(roles),
+    locations: signal(locations),
     error: signal<{ kind: string; detail: string } | null>(null),
     load: vi.fn(),
     toggleUserRole: vi.fn(),
+    toggleUserLocation: vi.fn(),
     toggleRolePermission: vi.fn()
   };
-  const me: Me = { id: 'alice', name: 'Alice', roles: ['ADMIN'], permissions: ['PERMISSIONS_MANAGE'] };
+  const me: Me = { id: 'alice', name: 'Alice', roles: ['ADMIN'], permissions: ['PERMISSIONS_MANAGE'], locationIds: [1] };
 
   function render() {
     const fixture = TestBed.createComponent(PermissionsComponent);
@@ -35,6 +41,7 @@ describe('PermissionsComponent', () => {
   beforeEach(() => {
     store.load.mockReset();
     store.toggleUserRole.mockReset();
+    store.toggleUserLocation.mockReset();
     store.toggleRolePermission.mockReset();
     store.error.set(null);
     TestBed.configureTestingModule({
@@ -78,6 +85,26 @@ describe('PermissionsComponent', () => {
     viewerRow.querySelectorAll('input')[1].dispatchEvent(new Event('change'));
 
     expect(store.toggleRolePermission).toHaveBeenCalledWith(roles[1], 'DESTINATION_WRITE');
+  });
+
+  it('shows each user\'s assigned locations as checked', () => {
+    const el = render();
+
+    const rows = el.querySelectorAll('section')[2].querySelectorAll('tbody tr');
+    expect(rows[0].querySelectorAll('input')[0].checked).toBe(true);
+    expect(rows[0].querySelectorAll('input')[1].checked).toBe(false);
+    expect(rows[1].querySelectorAll('input')[0].checked).toBe(false);
+  });
+
+  it('toggles a user location from the checkbox, even for the signed-in user', () => {
+    const el = render();
+
+    const aliceRow = el.querySelectorAll('section')[2].querySelectorAll('tbody tr')[0];
+    const input = aliceRow.querySelectorAll('input')[1];
+    expect(input.disabled).toBe(false);
+    input.dispatchEvent(new Event('change'));
+
+    expect(store.toggleUserLocation).toHaveBeenCalledWith(users[0], 2);
   });
 
   it('shows an error alert when the store has one', () => {

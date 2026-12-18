@@ -216,6 +216,7 @@
     "heading": "Editar permisos",
     "rolePermissions": "Permisos por rol",
     "userRoles": "Roles de usuario",
+    "userLocations": "Ubicaciones de usuario",
     "role": "Rol",
     "user": "Usuario",
     "selfNote": "No puedes cambiar tus propios roles."

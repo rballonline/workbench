@@ -1,5 +1,5 @@
 import type * as useApiModule from '@/composables/useApi'
-import type { AdminRole, AdminUser } from '@shared/types'
+import type { AdminRole, AdminUser, Location } from '@shared/types'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +12,8 @@ import { useUserStore } from '@/stores/useUserStore'
 const api = {
   listAdminUsers: vi.fn(),
   listAdminRoles: vi.fn(),
+  listAdminLocations: vi.fn(),
+  setUserLocations: vi.fn(),
   setUserRoles: vi.fn(),
   setRolePermissions: vi.fn(),
   getMe: vi.fn(),
@@ -22,8 +24,12 @@ vi.mock('@/composables/useApi', async importOriginal => ({
 }))
 
 const users: AdminUser[] = [
-  { id: 'alice', name: 'Alice Admin', roles: ['ADMIN'] },
-  { id: 'bob', name: 'Bob Viewer', roles: ['VIEWER'] },
+  { id: 'alice', name: 'Alice Admin', roles: ['ADMIN'], locations: [{ id: 1, name: 'Europe' }] },
+  { id: 'bob', name: 'Bob Viewer', roles: ['VIEWER'], locations: [] },
+]
+const locations: Location[] = [
+  { id: 1, name: 'Europe' },
+  { id: 2, name: 'Asia' },
 ]
 const roles: AdminRole[] = [
   { name: 'ADMIN', permissions: ['DESTINATION_READ', 'PERMISSIONS_MANAGE'] },
@@ -46,10 +52,12 @@ describe('PermissionsPage', () => {
     }
     api.listAdminUsers.mockResolvedValue(users)
     api.listAdminRoles.mockResolvedValue(roles)
+    api.listAdminLocations.mockResolvedValue(locations)
+    api.setUserLocations.mockResolvedValue(undefined)
     api.setUserRoles.mockResolvedValue(undefined)
     api.setRolePermissions.mockResolvedValue(undefined)
-    api.getMe.mockResolvedValue({ id: 'alice', name: 'Alice', roles: ['ADMIN'], permissions: [] })
-    useUserStore().me = { id: 'alice', name: 'Alice', roles: ['ADMIN'], permissions: ['PERMISSIONS_MANAGE'] }
+    api.getMe.mockResolvedValue({ id: 'alice', name: 'Alice', roles: ['ADMIN'], permissions: [], locationIds: [] })
+    useUserStore().me = { id: 'alice', name: 'Alice', roles: ['ADMIN'], permissions: ['PERMISSIONS_MANAGE'], locationIds: [1] }
   })
 
   it('lists every user and role', async () => {
@@ -99,5 +107,33 @@ describe('PermissionsPage', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('You cannot change your own roles')
+  })
+
+  it('shows each user\'s assigned locations as checked', async () => {
+    const wrapper = await mountPage()
+
+    const rows = wrapper.findAll('tbody')[2].findAll('tr')
+    expect(rows[0].findAll('input')[0].element.checked).toBe(true)
+    expect(rows[0].findAll('input')[1].element.checked).toBe(false)
+    expect(rows[1].findAll('input')[0].element.checked).toBe(false)
+  })
+
+  it('saves a changed user location, reloads and refreshes /me', async () => {
+    const wrapper = await mountPage()
+
+    const bobRow = wrapper.findAll('tbody')[2].findAll('tr')[1]
+    await bobRow.findAll('input')[1].setValue(true)
+    await flushPromises()
+
+    expect(api.setUserLocations).toHaveBeenCalledWith('bob', [2])
+    expect(api.listAdminUsers).toHaveBeenCalledTimes(2)
+    expect(api.getMe).toHaveBeenCalled()
+  })
+
+  it('lets admins change their own locations', async () => {
+    const wrapper = await mountPage()
+
+    const aliceRow = wrapper.findAll('tbody')[2].findAll('tr')[0]
+    expect(aliceRow.find('input').attributes('disabled')).toBeUndefined()
   })
 })

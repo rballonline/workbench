@@ -20,6 +20,7 @@ export interface Destination {
   latitude: number
   longitude: number
   addedBy: string | null
+  locationId: number | null
   createdAt: string
   country: Country
 }
@@ -180,6 +181,7 @@ export interface Me {
   name: string
   roles: string[]
   permissions: Permission[]
+  locationIds: number[]
 }
 
 /** `GET /api/admin/users` */
@@ -187,6 +189,13 @@ export interface AdminUser {
   id: string
   name: string
   roles: string[]
+  locations: Location[]
+}
+
+/** `GET /api/admin/locations` */
+export interface Location {
+  id: number
+  name: string
 }
 
 /** `GET /api/admin/roles` */

@@ -15,6 +15,7 @@ import type {
   Me,
   AdminUser,
   AdminRole,
+  Location,
   Permission
 } from '@shared/types';
 import { AppContextService } from './app-context.service';
@@ -62,6 +63,26 @@ export class ApiService {
     try {
       return await firstValueFrom(
         this.http.get<AdminRole[]>(`${this.appContext.apiBase}/api/admin/roles`)
+      );
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  async listAdminLocations(): Promise<Location[]> {
+    try {
+      return await firstValueFrom(
+        this.http.get<Location[]>(`${this.appContext.apiBase}/api/admin/locations`)
+      );
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  async setUserLocations(cardId: string, locationIds: number[]): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.put<void>(`${this.appContext.apiBase}/api/admin/users/${encodeURIComponent(cardId)}/locations`, { locationIds })
       );
     } catch (error) {
       throw this.handleError(error);

@@ -2,6 +2,7 @@ import type {
   AddDestinationRequest,
   AdminRole,
   AdminUser,
+  Location,
   Me,
   Permission,
   ApiKeyValidationResponse,
@@ -131,12 +132,21 @@ export function useApi () {
     // GET /api/admin/users, /api/admin/roles - need PERMISSIONS_MANAGE
     listAdminUsers: () => getJson<AdminUser[]>('/api/admin/users'),
     listAdminRoles: () => getJson<AdminRole[]>('/api/admin/roles'),
+    listAdminLocations: () => getJson<Location[]>('/api/admin/locations'),
 
     // PUT /api/admin/users/{cardId}/roles - 204
     setUserRoles: async (cardId: string, roles: string[]): Promise<void> => {
       await apiFetch(`/api/admin/users/${encodeURIComponent(cardId)}/roles`, {
         method: 'PUT',
         body: JSON.stringify({ roles }),
+      })
+    },
+
+    // PUT /api/admin/users/{cardId}/locations - 204
+    setUserLocations: async (cardId: string, locationIds: number[]): Promise<void> => {
+      await apiFetch(`/api/admin/users/${encodeURIComponent(cardId)}/locations`, {
+        method: 'PUT',
+        body: JSON.stringify({ locationIds }),
       })
     },
 

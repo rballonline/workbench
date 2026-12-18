@@ -216,6 +216,7 @@
 		"heading": "Edit Permissions",
 		"rolePermissions": "Role permissions",
 		"userRoles": "User roles",
+		"userLocations": "User locations",
 		"role": "Role",
 		"user": "User",
 		"selfNote": "You cannot change your own roles."
