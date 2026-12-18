@@ -31,8 +31,8 @@ com.tiltedev.springreactive/
 ├── graphql/        GraphQL controller (@QueryMapping, @MutationMapping)
 ├── mcp/            TravelMcpTools - wraps services as MCP tools (@McpTool)
 ├── websocket/      LiveUpdateWebSocketHandler
-├── service/        Business logic (incl. AccessService) + external API services + ReactiveHttpClient (only place that calls WebClient)
-├── repository/     DestinationRepository, CountryRepository (R2DBC)
+├── service/        Business logic (incl. AuthService) + external API services + ReactiveHttpClient (only place that calls WebClient)
+├── repository/     DestinationRepository, CountryRepository (R2DBC), AuthRepository (DatabaseClient SQL for users/roles/permissions/locations)
 ├── model/          every data type; the folder is chosen by where its data comes from or goes to
 │   ├── entity/     Destination, Country - one class per table (R2DBC)
 │   ├── request/    *Request - validated inbound objects from our clients

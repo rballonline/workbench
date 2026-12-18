@@ -2,13 +2,15 @@ package com.tiltedev.springreactive.controller;
 
 import com.tiltedev.springreactive.exception.ApiBadRequestException;
 import com.tiltedev.springreactive.model.projection.AppUser;
+import com.tiltedev.springreactive.model.request.SetLocationsRequest;
 import com.tiltedev.springreactive.model.request.SetPermissionsRequest;
 import com.tiltedev.springreactive.model.request.SetRolesRequest;
 import com.tiltedev.springreactive.model.response.AdminRoleResponse;
 import com.tiltedev.springreactive.model.response.AdminUserResponse;
+import com.tiltedev.springreactive.model.response.LocationResponse;
 import com.tiltedev.springreactive.security.Permission;
 import com.tiltedev.springreactive.security.RequirePermission;
-import com.tiltedev.springreactive.service.AccessService;
+import com.tiltedev.springreactive.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,16 +25,28 @@ import reactor.core.publisher.Mono;
 @RequirePermission(permission = Permission.PERMISSIONS_MANAGE)
 public class AdminAccessController {
 
-  private final AccessService accessService;
+  private final AuthService authService;
 
   @GetMapping("/users")
   public Flux<AdminUserResponse> users() {
-    return accessService.listUsers();
+    return authService.listUsers();
   }
 
   @GetMapping("/roles")
   public Flux<AdminRoleResponse> roles() {
-    return accessService.listRoles();
+    return authService.listRoles();
+  }
+
+  @GetMapping("/locations")
+  public Flux<LocationResponse> locations() {
+    return authService.listLocations();
+  }
+
+  @PutMapping("/users/{cardId}/locations")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public Mono<Void> setUserLocations(
+      @PathVariable String cardId, @RequestBody @Valid SetLocationsRequest request) {
+    return authService.setUserLocations(cardId, request.locationIds());
   }
 
   @PutMapping("/users/{cardId}/roles")
@@ -45,13 +59,13 @@ public class AdminAccessController {
       return Mono.error(
           new ApiBadRequestException("/api/admin/users", "You cannot change your own roles"));
     }
-    return accessService.setUserRoles(cardId, request.roles());
+    return authService.setUserRoles(cardId, request.roles());
   }
 
   @PutMapping("/roles/{role}/permissions")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public Mono<Void> setRolePermissions(
       @PathVariable String role, @RequestBody @Valid SetPermissionsRequest request) {
-    return accessService.setRolePermissions(role, request.permissions());
+    return authService.setRolePermissions(role, request.permissions());
   }
 }

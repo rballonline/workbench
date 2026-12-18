@@ -44,6 +44,7 @@ public class DestinationService {
             .latitude(request.getLatitude())
             .longitude(request.getLongitude())
             .addedBy(request.getAddedBy())
+            .locationId(request.getLocationId())
             .build();
     var saved = destinationRepository.save(destination);
     log.info("Destination created: {} (id={})", saved.getCityName(), saved.getId());
@@ -69,6 +70,7 @@ public class DestinationService {
         .latitude(d.getLatitude())
         .longitude(d.getLongitude())
         .addedBy(d.getAddedBy())
+        .locationId(d.getLocationId())
         .createdAt(d.getCreatedAt())
         .country(
             CountryResponse.builder()

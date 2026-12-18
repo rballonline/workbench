@@ -2,7 +2,7 @@ package com.tiltedev.springmvc.filter;
 
 import com.tiltedev.springmvc.model.projection.AppUser;
 import com.tiltedev.springmvc.security.GatewayHeaders;
-import com.tiltedev.springmvc.service.AccessService;
+import com.tiltedev.springmvc.service.AuthService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +21,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class GatewayAuthenticationFilter extends OncePerRequestFilter {
 
   private final GatewayHeaders gatewayHeaders;
-  private final AccessService accessService;
+  private final AuthService authService;
 
   @Override
   protected void doFilterInternal(
@@ -31,9 +31,9 @@ public class GatewayAuthenticationFilter extends OncePerRequestFilter {
         .read(request)
         .flatMap(
             gateway ->
-                accessService
-                    .findPermissions(gateway.userId())
-                    .map(permissions -> new AppUser(gateway, permissions)))
+                authService
+                    .findAccess(gateway.userId())
+                    .map(a -> new AppUser(gateway, a.permissions(), a.locationIds())))
         .map(this::toAuthentication)
         .ifPresent(
             a -> {

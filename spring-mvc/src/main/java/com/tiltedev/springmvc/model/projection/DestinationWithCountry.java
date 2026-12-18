@@ -15,6 +15,7 @@ public class DestinationWithCountry {
   private Double latitude;
   private Double longitude;
   private String addedBy;
+  private Long locationId;
   private LocalDateTime createdAt;
   private String countryCode;
   private String countryName;

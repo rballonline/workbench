@@ -7,7 +7,7 @@ sequenceDiagram
     participant UI as Angular app
     participant F as GatewayAuthenticationFilter
     participant R as GatewayHeaders
-    participant D as AccessService (MySQL)
+    participant D as AuthService (MySQL)
     participant C as Controller (@RequirePermission)
 
     UI->>F: GET /api/me
@@ -65,7 +65,7 @@ Restart the front end with `USER_ID=bob` (alice = ADMIN, bob = VIEWER, carol = E
 | Piece | Role |
 | --- | --- |
 | `GatewayHeaders` / `GatewayUser` | Reads the gateway headers into one identity record |
-| `AccessService` | Reads users/roles/permissions; admin edits |
+| `AuthService` | Reads users/roles/permissions/locations; admin edits |
 | `GatewayAuthenticationFilter` | Builds the Spring Security `Authentication` per request |
 | `@RequirePermission(permission = ...)` | Meta-annotation over `@PreAuthorize`; enforced per endpoint |
 | `GET /api/me` | Current user's roles/permissions for the UI |

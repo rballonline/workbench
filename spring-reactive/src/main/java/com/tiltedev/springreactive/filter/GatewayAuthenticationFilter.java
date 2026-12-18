@@ -2,7 +2,7 @@ package com.tiltedev.springreactive.filter;
 
 import com.tiltedev.springreactive.model.projection.AppUser;
 import com.tiltedev.springreactive.security.GatewayHeaders;
-import com.tiltedev.springreactive.service.AccessService;
+import com.tiltedev.springreactive.service.AuthService;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public class GatewayAuthenticationFilter implements WebFilter {
 
   private final GatewayHeaders gatewayHeaders;
-  private final AccessService accessService;
+  private final AuthService authService;
 
   @Override
   public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
@@ -29,9 +29,12 @@ public class GatewayAuthenticationFilter implements WebFilter {
       return chain.filter(exchange);
     }
     var gateway = user.get();
-    return accessService
-        .findPermissions(gateway.userId())
-        .map(permissions -> Optional.of(toAuthentication(new AppUser(gateway, permissions))))
+    return authService
+        .findAccess(gateway.userId())
+        .map(
+            a ->
+                Optional.of(
+                    toAuthentication(new AppUser(gateway, a.permissions(), a.locationIds()))))
         .defaultIfEmpty(Optional.empty())
         .flatMap(
             auth ->

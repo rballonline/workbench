@@ -6,10 +6,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.tiltedev.springmvc.model.projection.AppUser;
+import com.tiltedev.springmvc.model.projection.UserAccess;
 import com.tiltedev.springmvc.security.GatewayHeaders;
 import com.tiltedev.springmvc.security.GatewayUser;
 import com.tiltedev.springmvc.security.Permission;
-import com.tiltedev.springmvc.service.AccessService;
+import com.tiltedev.springmvc.service.AuthService;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -24,9 +25,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 class GatewayAuthenticationFilterTest {
 
   private final GatewayHeaders gatewayHeaders = mock(GatewayHeaders.class);
-  private final AccessService accessService = mock(AccessService.class);
+  private final AuthService authService = mock(AuthService.class);
   private final GatewayAuthenticationFilter filter =
-      new GatewayAuthenticationFilter(gatewayHeaders, accessService);
+      new GatewayAuthenticationFilter(gatewayHeaders, authService);
   private final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/me");
   private final MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -52,9 +53,13 @@ class GatewayAuthenticationFilterTest {
   void knownUserGetsAuthoritiesFromItsPermissions() throws Exception {
     var gateway = user("alice");
     var alice =
-        new AppUser(gateway, Set.of(Permission.DESTINATION_READ, Permission.PERMISSIONS_MANAGE));
+        new AppUser(
+            gateway,
+            Set.of(Permission.DESTINATION_READ, Permission.PERMISSIONS_MANAGE),
+            Set.of(1L));
     when(gatewayHeaders.read(any())).thenReturn(Optional.of(gateway));
-    when(accessService.findPermissions("alice")).thenReturn(Optional.of(alice.permissions()));
+    when(authService.findAccess("alice"))
+        .thenReturn(Optional.of(new UserAccess(alice.permissions(), alice.locationIds())));
 
     run();
 
@@ -69,7 +74,8 @@ class GatewayAuthenticationFilterTest {
   @Test
   void userWithNoPermissionsIsAuthenticatedWithNoAuthorities() throws Exception {
     when(gatewayHeaders.read(any())).thenReturn(Optional.of(user("dave")));
-    when(accessService.findPermissions("dave")).thenReturn(Optional.of(Set.of()));
+    when(authService.findAccess("dave"))
+        .thenReturn(Optional.of(new UserAccess(Set.of(), Set.of())));
 
     run();
 
@@ -89,7 +95,7 @@ class GatewayAuthenticationFilterTest {
   @Test
   void unknownUserMeansNoAuthentication() throws Exception {
     when(gatewayHeaders.read(any())).thenReturn(Optional.of(user("mallory")));
-    when(accessService.findPermissions("mallory")).thenReturn(Optional.empty());
+    when(authService.findAccess("mallory")).thenReturn(Optional.empty());
 
     run();
 

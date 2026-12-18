@@ -21,7 +21,8 @@ class PermissionTest {
     var user =
         new AppUser(
             new GatewayUser("bob", null, null, "Bob", null, Set.of("VIEWER")),
-            Set.of(Permission.DESTINATION_READ));
+            Set.of(Permission.DESTINATION_READ),
+            Set.of(7L));
 
     var me = MeResponse.from(user);
 
@@ -29,5 +30,6 @@ class PermissionTest {
     assertThat(me.name()).isEqualTo("Bob");
     assertThat(me.roles()).containsExactly("VIEWER");
     assertThat(me.permissions()).containsExactly(Permission.DESTINATION_READ);
+    assertThat(me.locationIds()).containsExactly(7L);
   }
 }

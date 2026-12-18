@@ -31,8 +31,8 @@ com.tiltedev.springmvc/
 ├── graphql/        GraphQL controller (@QueryMapping, @MutationMapping)
 ├── mcp/            TravelMcpTools - wraps services as MCP tools (@McpTool)
 ├── websocket/      LiveUpdateWebSocketHandler
-├── service/        Business logic (incl. AccessService) + external API services + BlockingHttpClient (only place that calls RestClient)
-├── repository/     DestinationRepository, CountryRepository (Spring Data JDBC)
+├── service/        Business logic (incl. AuthService) + external API services + BlockingHttpClient (only place that calls RestClient)
+├── repository/     DestinationRepository, CountryRepository (Spring Data JDBC), AuthRepository (JdbcClient SQL for users/roles/permissions/locations)
 ├── model/          every data type; the folder is chosen by where its data comes from or goes to
 │   ├── entity/     Destination, Country - one class per table (Spring Data JDBC)
 │   ├── request/    *Request - validated inbound objects from our clients

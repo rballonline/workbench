@@ -15,7 +15,7 @@ public class DestinationCountryRepository {
 
   private static final String JOIN_SQL =
       """
-            SELECT d.id, d.city_name, d.latitude, d.longitude, d.added_by, d.created_at,
+            SELECT d.id, d.city_name, d.latitude, d.longitude, d.added_by, d.location_id, d.created_at,
                    c.code AS country_code, c.name AS country_name, c.capital, c.region,
                    c.population, c.flag_url
             FROM destinations d

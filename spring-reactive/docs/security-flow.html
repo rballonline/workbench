@@ -29,7 +29,7 @@ sequenceDiagram
     participant UI as Angular / Vue app
     participant F as GatewayAuthenticationFilter
     participant R as GatewayHeaders
-    participant D as AccessService (MySQL)
+    participant D as AuthService (MySQL)
     participant C as Controller (@RequirePermission)
 
     UI->>F: GET /api/me
@@ -56,12 +56,12 @@ sequenceDiagram
 <tr><th>#</th><th>Step</th><th>Where</th></tr>
 <tr><td>1</td><td>Read identity from gateway headers</td><td><code>GatewayHeaders.read(ServerWebExchange)</code>, <code>application.yml</code> (<code>app.auth.headers.*</code>)</td></tr>
 <tr><td>2</td><td>Filter stage: <code>WebFilter</code> at <code>AUTHENTICATION</code> order</td><td><code>GatewayAuthenticationFilter.filter</code>, <code>SecurityConfig.securityWebFilterChain</code> (<code>addFilterAt</code>)</td></tr>
-<tr><td>3</td><td>User, roles, permissions loaded from DB (<code>Mono</code>)</td><td><code>AccessService.findPermissions</code></td></tr>
+<tr><td>3</td><td>User, roles, permissions, locations loaded from DB (<code>Mono</code>)</td><td><code>AuthService.findAccess</code></td></tr>
 <tr><td>4</td><td>Authorities and context</td><td><code>GatewayAuthenticationFilter.toAuthentication</code>; context written via <code>contextWrite(ReactiveSecurityContextHolder.withAuthentication)</code></td></tr>
 <tr><td>5</td><td><code>/api/**</code> requires a user, otherwise 401</td><td><code>SecurityConfig.securityWebFilterChain</code> (<code>authorizeExchange</code> rule and entry point)</td></tr>
 <tr><td>6</td><td><code>@RequirePermission</code> wraps <code>@PreAuthorize</code>; method security enabled</td><td><code>RequirePermission</code>, <code>SecurityConfig</code> (<code>@EnableReactiveMethodSecurity</code>, <code>templateDefaults</code>)</td></tr>
 <tr><td>7</td><td>Denied becomes 403</td><td><code>GlobalExceptionHandler.handleAccessDenied</code></td></tr>
-<tr><td>8</td><td>Invariants: no self role change, ADMIN keeps <code>PERMISSIONS_MANAGE</code></td><td><code>AdminAccessController.setUserRoles</code>, <code>AccessService.setRolePermissions</code></td></tr>
+<tr><td>8</td><td>Invariants: no self role change, ADMIN keeps <code>PERMISSIONS_MANAGE</code></td><td><code>AdminAccessController.setUserRoles</code>, <code>AuthService.setRolePermissions</code></td></tr>
 <tr><td>9</td><td>Current user for the UI</td><td><code>MeController.me</code> (<code>@AuthenticationPrincipal AppUser</code>)</td></tr>
 </table>
 

@@ -28,4 +28,6 @@ public class AddDestinationRequest {
 
   @Size(max = 100)
   private String addedBy;
+
+  private Long locationId;
 }

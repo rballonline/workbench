@@ -1,5 +1,7 @@
 package com.tiltedev.springmvc.controller;
 
+import com.tiltedev.springmvc.exception.ApiForbiddenException;
+import com.tiltedev.springmvc.model.projection.AppUser;
 import com.tiltedev.springmvc.model.request.AddDestinationRequest;
 import com.tiltedev.springmvc.model.response.DestinationResponse;
 import com.tiltedev.springmvc.security.Permission;
@@ -10,6 +12,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,14 +40,23 @@ public class DestinationController {
   @PostMapping
   @RequirePermission(permission = Permission.DESTINATION_WRITE)
   @ResponseStatus(HttpStatus.CREATED)
-  public DestinationResponse create(@RequestBody @Valid AddDestinationRequest request) {
+  public DestinationResponse create(
+      @RequestBody @Valid AddDestinationRequest request, @AuthenticationPrincipal AppUser caller) {
+    requireLocation(caller, request.getLocationId());
     return service.create(request);
   }
 
   @DeleteMapping("/{id}")
   @RequirePermission(permission = Permission.DESTINATION_DELETE)
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable Long id) {
+  public void delete(@PathVariable Long id, @AuthenticationPrincipal AppUser caller) {
+    requireLocation(caller, service.findById(id).getLocationId());
     service.delete(id);
+  }
+
+  private void requireLocation(AppUser caller, Long locationId) {
+    if (!caller.canAccessLocation(locationId)) {
+      throw new ApiForbiddenException("/api/destinations", "You are not assigned to this location");
+    }
   }
 }

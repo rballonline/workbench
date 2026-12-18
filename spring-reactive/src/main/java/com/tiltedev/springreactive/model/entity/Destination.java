@@ -23,6 +23,7 @@ public class Destination {
   private Double latitude;
   private Double longitude;
   private String addedBy;
+  private Long locationId;
 
   @CreatedDate private LocalDateTime createdAt;
 

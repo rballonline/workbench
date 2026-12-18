@@ -2,15 +2,17 @@ package com.tiltedev.springmvc.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.tiltedev.springmvc.AbstractIntegrationTest;
-import com.tiltedev.springmvc.service.AccessService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tiltedev.springmvc.AbstractIntegrationTest;
+import com.tiltedev.springmvc.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.Set;
@@ -23,6 +25,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -48,13 +51,33 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Autowired MockMvc mvc;
-  @Autowired AccessService accessService;
+  @Autowired AuthService authService;
+  @Autowired JdbcClient db;
 
   @BeforeEach
   void resetState() {
     CARD.set(null);
-    accessService.setRolePermissions("VIEWER", Set.of(Permission.DESTINATION_READ));
-    accessService.setUserRoles("bob", Set.of("VIEWER"));
+    authService.setRolePermissions("VIEWER", Set.of(Permission.DESTINATION_READ));
+    authService.setUserRoles("bob", Set.of("VIEWER"));
+    authService.setUserLocations("alice", Set.of(1L, 2L, 3L));
+    authService.setUserLocations("carol", Set.of(1L));
+    db.sql("DELETE FROM destinations").update();
+    db.sql("INSERT IGNORE INTO countries (code, name) VALUES ('FR', 'France')").update();
+  }
+
+  private static String destination(Long locationId) {
+    return "{\"cityName\":\"Paris\",\"countryCode\":\"FR\",\"latitude\":48.8,"
+        + "\"longitude\":2.3,\"addedBy\":\"carol\""
+        + (locationId == null ? "" : ",\"locationId\":" + locationId)
+        + "}";
+  }
+
+  private void insertDestination(long id, Long locationId) {
+    db.sql(
+            "INSERT INTO destinations (id, city_name, country_code, location_id) VALUES (:id, 'X', 'FR', :loc)")
+        .param("id", id)
+        .param("loc", locationId)
+        .update();
   }
 
   private ResultActions perform(String card, MockHttpServletRequestBuilder request)
@@ -131,38 +154,121 @@ class AccessControlIntegrationTest extends AbstractIntegrationTest {
   @Test
   void adminRoleCannotLosePermissionsManage() {
     assertThatThrownBy(
-            () -> accessService.setRolePermissions("ADMIN", Set.of(Permission.DESTINATION_READ)))
+            () -> authService.setRolePermissions("ADMIN", Set.of(Permission.DESTINATION_READ)))
         .hasMessageContaining("PERMISSIONS_MANAGE");
   }
 
   @Test
   void unknownRoleIsRejected() {
-    assertThatThrownBy(() -> accessService.setUserRoles("bob", Set.of("NOPE"))).isNotNull();
+    assertThatThrownBy(() -> authService.setUserRoles("bob", Set.of("NOPE"))).isNotNull();
   }
 
   @Test
   void unknownUserIsRejected() {
-    assertThatThrownBy(() -> accessService.setUserRoles("ghost", Set.of("VIEWER"))).isNotNull();
+    assertThatThrownBy(() -> authService.setUserRoles("ghost", Set.of("VIEWER"))).isNotNull();
   }
 
   @Test
-  void findPermissionsResolvesThroughTheUsersRoles() {
-    assertThat(accessService.findPermissions("carol").orElseThrow())
+  void findAccessResolvesPermissionsAndLocations() {
+    var access = authService.findAccess("carol").orElseThrow();
+    assertThat(access.permissions())
         .containsExactlyInAnyOrder(Permission.DESTINATION_READ, Permission.DESTINATION_WRITE);
+    assertThat(access.locationIds()).containsExactly(1L);
   }
 
   @Test
-  void findPermissionsIsEmptyForUnknownUser() {
-    assertThat(accessService.findPermissions("mallory")).isEmpty();
+  void findAccessIsEmptyForUnknownUser() {
+    assertThat(authService.findAccess("mallory")).isEmpty();
   }
 
   @Test
   void listingShowsSeededUsersAndRoles() {
-    assertThat(accessService.listUsers())
+    assertThat(authService.listUsers())
         .extracting(u -> u.id())
         .containsExactlyInAnyOrder("alice", "bob", "carol");
-    assertThat(accessService.listRoles())
+    assertThat(authService.listRoles())
         .extracting(r -> r.name())
         .containsExactlyInAnyOrder("ADMIN", "EDITOR", "VIEWER");
+  }
+
+  @Test
+  void editorCanAddDestinationToAnAssignedLocation() throws Exception {
+    perform(
+            "carol",
+            post("/api/destinations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(destination(1L)))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.locationId").value(1));
+  }
+
+  @Test
+  void editorCannotAddDestinationToAnUnassignedLocation() throws Exception {
+    perform(
+            "carol",
+            post("/api/destinations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(destination(2L)))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void destinationWithoutALocationIsNotRestricted() throws Exception {
+    perform(
+            "carol",
+            post("/api/destinations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(destination(null)))
+        .andExpect(status().isCreated());
+  }
+
+  @Test
+  void deleteRequiresTheDestinationsLocation() throws Exception {
+    authService.setUserLocations("alice", Set.of(1L));
+    insertDestination(9001L, 2L);
+    insertDestination(9002L, 1L);
+
+    perform("alice", delete("/api/destinations/9001")).andExpect(status().isForbidden());
+    perform("alice", delete("/api/destinations/9002")).andExpect(status().isNoContent());
+  }
+
+  @Test
+  void adminCanAssignLocationsAndMeReflectsThem() throws Exception {
+    perform(
+            "alice",
+            put("/api/admin/users/bob/locations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"locationIds\":[2,3]}"))
+        .andExpect(status().isNoContent());
+
+    getAs("bob", "/api/me").andExpect(jsonPath("$.locationIds", hasItems(2, 3)));
+    assertThat(authService.listUsers())
+        .filteredOn(u -> u.id().equals("bob"))
+        .flatExtracting(u -> u.locations())
+        .extracting(l -> l.name())
+        .containsExactlyInAnyOrder("Asia", "Americas");
+  }
+
+  @Test
+  void unknownLocationIsRejected() {
+    assertThatThrownBy(() -> authService.setUserLocations("bob", Set.of(999L)))
+        .hasMessageContaining("Unknown location");
+  }
+
+  @Test
+  void nonAdminCannotAssignLocations() throws Exception {
+    perform(
+            "bob",
+            put("/api/admin/users/bob/locations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"locationIds\":[1]}"))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void adminCanListLocations() throws Exception {
+    getAs("alice", "/api/admin/locations")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(3));
   }
 }

@@ -5,10 +5,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.tiltedev.springreactive.model.projection.AppUser;
+import com.tiltedev.springreactive.model.projection.UserAccess;
 import com.tiltedev.springreactive.security.GatewayHeaders;
 import com.tiltedev.springreactive.security.GatewayUser;
 import com.tiltedev.springreactive.security.Permission;
-import com.tiltedev.springreactive.service.AccessService;
+import com.tiltedev.springreactive.service.AuthService;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -26,9 +27,9 @@ import reactor.test.StepVerifier;
 class GatewayAuthenticationFilterTest {
 
   private final GatewayHeaders gatewayHeaders = mock(GatewayHeaders.class);
-  private final AccessService accessService = mock(AccessService.class);
+  private final AuthService authService = mock(AuthService.class);
   private final GatewayAuthenticationFilter filter =
-      new GatewayAuthenticationFilter(gatewayHeaders, accessService);
+      new GatewayAuthenticationFilter(gatewayHeaders, authService);
   private final MockServerWebExchange exchange =
       MockServerWebExchange.from(MockServerHttpRequest.get("/api/me"));
 
@@ -48,9 +49,13 @@ class GatewayAuthenticationFilterTest {
   void knownUserGetsAuthoritiesFromItsPermissions() {
     var gateway = user("alice");
     var alice =
-        new AppUser(gateway, Set.of(Permission.DESTINATION_READ, Permission.PERMISSIONS_MANAGE));
+        new AppUser(
+            gateway,
+            Set.of(Permission.DESTINATION_READ, Permission.PERMISSIONS_MANAGE),
+            Set.of(1L));
     when(gatewayHeaders.read(exchange)).thenReturn(Optional.of(gateway));
-    when(accessService.findPermissions("alice")).thenReturn(Mono.just(alice.permissions()));
+    when(authService.findAccess("alice"))
+        .thenReturn(Mono.just(new UserAccess(alice.permissions(), alice.locationIds())));
 
     StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
@@ -65,7 +70,7 @@ class GatewayAuthenticationFilterTest {
   @Test
   void userWithNoPermissionsIsAuthenticatedWithNoAuthorities() {
     when(gatewayHeaders.read(exchange)).thenReturn(Optional.of(user("dave")));
-    when(accessService.findPermissions("dave")).thenReturn(Mono.just(Set.of()));
+    when(authService.findAccess("dave")).thenReturn(Mono.just(new UserAccess(Set.of(), Set.of())));
 
     StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
@@ -85,7 +90,7 @@ class GatewayAuthenticationFilterTest {
   @Test
   void unknownUserMeansNoAuthentication() {
     when(gatewayHeaders.read(exchange)).thenReturn(Optional.of(user("mallory")));
-    when(accessService.findPermissions("mallory")).thenReturn(Mono.empty());
+    when(authService.findAccess("mallory")).thenReturn(Mono.empty());
 
     StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
