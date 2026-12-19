@@ -13,7 +13,12 @@ class GatewayHeadersTest {
 
   private final GatewayHeaders headers =
       new GatewayHeaders(
-          "X-User-Id", "X-First-Name", "X-Last-Name", "X-Display-Name", "X-Email", "X-Roles",
+          "X-User-Id",
+          "X-First-Name",
+          "X-Last-Name",
+          "X-Display-Name",
+          "X-Email",
+          "X-Roles",
           new ObjectMapper());
 
   private MockHttpServletRequest exchange(String... nameValuePairs) {
@@ -41,12 +46,7 @@ class GatewayHeadersTest {
     assertThat(user)
         .isEqualTo(
             new GatewayUser(
-                "bob",
-                "Bob",
-                "Viewer",
-                "Bob V",
-                "bob@example.com",
-                Set.of("VIEWER", "EDITOR")));
+                "bob", "Bob", "Viewer", "Bob V", "bob@example.com", Set.of("VIEWER", "EDITOR")));
   }
 
   @Test

@@ -32,9 +32,9 @@ com.tiltedev.springmvc/
 ├── mcp/            TravelMcpTools - wraps services as MCP tools (@McpTool)
 ├── websocket/      LiveUpdateWebSocketHandler
 ├── service/        Business logic (incl. AuthService) + external API services + BlockingHttpClient (only place that calls RestClient)
-├── repository/     DestinationRepository, CountryRepository (Spring Data JDBC), AuthRepository (JdbcClient SQL for users/roles/permissions/locations)
+├── repository/     DestinationRepository, CountryRepository (Spring Data JDBC), UserRepository, RoleRepository, LocationRepository (Spring Data JDBC aggregates), DestinationCountryRepository (JdbcClient join)
 ├── model/          every data type; the folder is chosen by where its data comes from or goes to
-│   ├── entity/     Destination, Country - one class per table (Spring Data JDBC)
+│   ├── entity/     Destination, Country, User, Role, Location (+ child rows UserRole, UserLocation, RolePermission) - one class per table (Spring Data JDBC)
 │   ├── request/    *Request - validated inbound objects from our clients
 │   ├── response/   *Response - outbound objects to our clients (the API contract)
 │   ├── projection/ DestinationWithCountry, AppUser - read from our DB but not a table (joins, assembled principals)

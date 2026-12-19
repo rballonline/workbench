@@ -2,11 +2,19 @@ package com.tiltedev.springmvc.service;
 
 import com.tiltedev.springmvc.exception.ApiBadRequestException;
 import com.tiltedev.springmvc.exception.ApiNotFoundException;
+import com.tiltedev.springmvc.model.entity.Location;
+import com.tiltedev.springmvc.model.entity.Role;
+import com.tiltedev.springmvc.model.entity.RolePermission;
+import com.tiltedev.springmvc.model.entity.User;
+import com.tiltedev.springmvc.model.entity.UserLocation;
+import com.tiltedev.springmvc.model.entity.UserRole;
 import com.tiltedev.springmvc.model.projection.UserAccess;
 import com.tiltedev.springmvc.model.response.AdminRoleResponse;
 import com.tiltedev.springmvc.model.response.AdminUserResponse;
 import com.tiltedev.springmvc.model.response.LocationResponse;
-import com.tiltedev.springmvc.repository.AuthRepository;
+import com.tiltedev.springmvc.repository.LocationRepository;
+import com.tiltedev.springmvc.repository.RoleRepository;
+import com.tiltedev.springmvc.repository.UserRepository;
 import com.tiltedev.springmvc.security.Permission;
 import java.util.Arrays;
 import java.util.Collection;
@@ -24,68 +32,75 @@ public class AuthService {
 
   static final String ADMIN_ROLE = "ADMIN";
 
-  private final AuthRepository authRepository;
+  private final UserRepository userRepository;
+  private final RoleRepository roleRepository;
+  private final LocationRepository locationRepository;
 
   public Optional<UserAccess> findAccess(String userId) {
-    if (!authRepository.userExists(userId)) {
-      return Optional.empty();
-    }
-    var roles = authRepository.findRoles(userId);
-    var permissions =
-        roles.isEmpty()
-            ? Set.<Permission>of()
-            : toPermissions(authRepository.findPermissions(roles));
-    return Optional.of(new UserAccess(permissions, authRepository.findLocationIds(userId)));
+    return userRepository
+        .findById(userId)
+        .map(
+            u -> {
+              var roleNames = u.getRoles().stream().map(UserRole::roleName).toList();
+              var permissions =
+                  roleNames.isEmpty()
+                      ? Set.<Permission>of()
+                      : toPermissions(
+                          roleRepository.findAllById(roleNames).stream()
+                              .flatMap(r -> r.getPermissions().stream())
+                              .map(RolePermission::permission)
+                              .toList());
+              return new UserAccess(permissions, locationIds(u));
+            });
   }
 
   public List<AdminUserResponse> listUsers() {
-    var rolesByUser = authRepository.findRolesByUser();
-    var locationIdsByUser = authRepository.findLocationIdsByUser();
-    var locations = authRepository.findLocations();
-    return authRepository.findUserNames().entrySet().stream()
+    var locations =
+        locationRepository.findAll().stream().collect(Collectors.toMap(Location::getId, l -> l));
+    return userRepository.findAllByOrderByNameAsc().stream()
         .map(
             u ->
                 new AdminUserResponse(
-                    u.getKey(),
-                    u.getValue(),
-                    rolesByUser.getOrDefault(u.getKey(), Set.of()),
-                    locationIdsByUser.getOrDefault(u.getKey(), Set.of()).stream()
-                        .map(id -> new LocationResponse(id, locations.get(id)))
+                    u.getCardId(),
+                    u.getName(),
+                    u.getRoles().stream()
+                        .map(UserRole::roleName)
+                        .collect(Collectors.toUnmodifiableSet()),
+                    locationIds(u).stream()
+                        .map(locations::get)
+                        .map(l -> new LocationResponse(l.getId(), l.getName()))
                         .collect(Collectors.toUnmodifiableSet())))
         .toList();
   }
 
   public List<AdminRoleResponse> listRoles() {
-    var permissionsByRole = authRepository.findPermissionsByRole();
-    return authRepository.findRoleNames().stream()
-        .map(
-            r ->
-                new AdminRoleResponse(
-                    r, toPermissions(permissionsByRole.getOrDefault(r, Set.of()))))
+    return roleRepository.findAllByOrderByNameAsc().stream()
+        .map(r -> new AdminRoleResponse(r.getName(), toPermissions(permissionNames(r))))
         .toList();
   }
 
   public List<LocationResponse> listLocations() {
-    return authRepository.findLocations().entrySet().stream()
-        .map(e -> new LocationResponse(e.getKey(), e.getValue()))
+    return locationRepository.findAllByOrderByNameAsc().stream()
+        .map(l -> new LocationResponse(l.getId(), l.getName()))
         .toList();
   }
 
   @Transactional
   public void setUserRoles(String cardId, Set<String> roles) {
-    requireUser(cardId);
+    var user = requireUser(cardId);
     requireKnownRoles(roles);
-    authRepository.replaceUserRoles(cardId, roles);
+    user.setRoles(roles.stream().map(UserRole::new).collect(Collectors.toSet()));
+    userRepository.save(user);
   }
 
   @Transactional
   public void setUserLocations(String cardId, Set<Long> locationIds) {
-    requireUser(cardId);
-    if (!locationIds.isEmpty()
-        && !authRepository.findExistingLocationIds(locationIds).containsAll(locationIds)) {
+    var user = requireUser(cardId);
+    if (locationRepository.findAllById(locationIds).size() != locationIds.size()) {
       throw new ApiBadRequestException("/api/admin/users", "Unknown location");
     }
-    authRepository.replaceUserLocations(cardId, locationIds);
+    user.setLocations(locationIds.stream().map(UserLocation::new).collect(Collectors.toSet()));
+    userRepository.save(user);
   }
 
   @Transactional
@@ -94,24 +109,35 @@ public class AuthService {
       throw new ApiBadRequestException(
           "/api/admin/roles", "ADMIN must keep " + Permission.PERMISSIONS_MANAGE);
     }
-    requireKnownRoles(Set.of(role));
-    authRepository.replaceRolePermissions(
-        role, permissions.stream().map(Permission::name).collect(Collectors.toSet()));
+    var entity =
+        roleRepository
+            .findById(role)
+            .orElseThrow(() -> new ApiBadRequestException("/api/admin", "Unknown role"));
+    entity.setPermissions(
+        permissions.stream().map(p -> new RolePermission(p.name())).collect(Collectors.toSet()));
+    roleRepository.save(entity);
   }
 
-  private void requireUser(String cardId) {
-    if (!authRepository.userExists(cardId)) {
-      throw new ApiNotFoundException("/api/admin/users", "Unknown user");
-    }
+  private User requireUser(String cardId) {
+    return userRepository
+        .findById(cardId)
+        .orElseThrow(() -> new ApiNotFoundException("/api/admin/users", "Unknown user"));
   }
 
   private void requireKnownRoles(Set<String> roles) {
-    if (roles.isEmpty()) {
-      return;
-    }
-    if (!authRepository.findExistingRoles(roles).containsAll(roles)) {
+    if (roleRepository.findAllById(roles).size() != roles.size()) {
       throw new ApiBadRequestException("/api/admin", "Unknown role");
     }
+  }
+
+  private static Set<Long> locationIds(User u) {
+    return u.getLocations().stream()
+        .map(UserLocation::locationId)
+        .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static List<String> permissionNames(Role r) {
+    return r.getPermissions().stream().map(RolePermission::permission).toList();
   }
 
   private Set<Permission> toPermissions(Collection<String> names) {

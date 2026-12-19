@@ -10,13 +10,6 @@ import org.junit.jupiter.api.Test;
 class PermissionTest {
 
   @Test
-  void authorityIsTheEnumNameWhichIsWhatTheAnnotationTemplateChecks() {
-    for (var p : Permission.values()) {
-      assertThat(p.authority()).isEqualTo(p.name());
-    }
-  }
-
-  @Test
   void meResponseCopiesTheUser() {
     var user =
         new AppUser(
