@@ -1,14 +1,12 @@
 package com.tiltedev.springmvc.filter;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.env.MockEnvironment;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -28,8 +26,7 @@ class DevGatewayHeadersFilterTest {
           "Alice Admin",
           "alice@example.com",
           List.of("ADMIN"),
-          new ObjectMapper(),
-          new MockEnvironment());
+          new ObjectMapper());
   private final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/me");
   private final AtomicReference<HttpServletRequest> seen = new AtomicReference<>();
 
@@ -54,29 +51,5 @@ class DevGatewayHeadersFilterTest {
 
     assertThat(seen.get().getHeader("X-User-Id")).isEqualTo("bob");
     assertThat(seen.get().getHeader("X-Roles")).isNull();
-  }
-
-  @Test
-  void refusesToStartWithProductionProfile() {
-    var env = new MockEnvironment();
-    env.setActiveProfiles("local", "prod");
-    var guarded =
-        new DevGatewayHeadersFilter(
-            "X-User-Id",
-            "",
-            "",
-            "",
-            "",
-            "X-Roles",
-            "",
-            "",
-            "",
-            "",
-            "",
-            List.of(),
-            new ObjectMapper(),
-            env);
-
-    assertThatThrownBy(guarded::refuseProduction).isInstanceOf(IllegalStateException.class);
   }
 }

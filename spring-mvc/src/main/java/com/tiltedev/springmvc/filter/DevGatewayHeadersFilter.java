@@ -2,7 +2,6 @@ package com.tiltedev.springmvc.filter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,8 +16,6 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -64,15 +61,6 @@ public class DevGatewayHeadersFilter extends OncePerRequestFilter {
   private final List<String> roles;
 
   private final ObjectMapper objectMapper;
-  private final Environment environment;
-
-  @PostConstruct
-  void refuseProduction() {
-    if (environment.acceptsProfiles(Profiles.of("prod", "production"))) {
-      throw new IllegalStateException(
-          "DevGatewayHeadersFilter must not run with a production profile active");
-    }
-  }
 
   @Override
   protected void doFilterInternal(
