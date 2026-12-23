@@ -39,6 +39,11 @@ app:
   auth:
     headers:
       user-id: ${AUTH_USER_ID_HEADER:X-User-Id}
+      first-name: ${AUTH_FIRST_NAME_HEADER:X-First-Name}
+      last-name: ${AUTH_LAST_NAME_HEADER:X-Last-Name}
+      display-name: ${AUTH_DISPLAY_NAME_HEADER:X-Display-Name}
+      email: ${AUTH_EMAIL_HEADER:X-Email}
+      roles: ${AUTH_ROLES_HEADER:X-Roles}
   iss:
     poll-interval: 30s
   restcountries:

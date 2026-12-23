@@ -15,22 +15,22 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class GatewayHeaders {
 
-  @Value("${app.auth.headers.user-id:X-User-Id}")
+  @Value("${app.auth.headers.user-id}")
   private final String userId;
 
-  @Value("${app.auth.headers.first-name:X-First-Name}")
+  @Value("${app.auth.headers.first-name}")
   private final String firstName;
 
-  @Value("${app.auth.headers.last-name:X-Last-Name}")
+  @Value("${app.auth.headers.last-name}")
   private final String lastName;
 
-  @Value("${app.auth.headers.display-name:X-Display-Name}")
+  @Value("${app.auth.headers.display-name}")
   private final String displayName;
 
-  @Value("${app.auth.headers.email:X-Email}")
+  @Value("${app.auth.headers.email}")
   private final String email;
 
-  @Value("${app.auth.headers.roles:X-Roles}")
+  @Value("${app.auth.headers.roles}")
   private final String roles;
 
   private final ObjectMapper objectMapper;

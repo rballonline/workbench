@@ -10,10 +10,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
+@TestPropertySource(
+    properties = {
+      "app.auth.dev-user.id=alice",
+      "app.auth.dev-user.first-name=Alice",
+      "app.auth.dev-user.last-name=Admin",
+      "app.auth.dev-user.display-name=Alice Admin",
+      "app.auth.dev-user.email=alice@example.com",
+      "app.auth.dev-user.roles=ADMIN"
+    })
 class DevGatewayHeadersIntegrationTest extends AbstractIntegrationTest {
 
   @Autowired MockMvc mvc;
