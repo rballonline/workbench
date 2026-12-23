@@ -1,14 +1,15 @@
 package com.tiltedev.springmvc.config;
 
+import com.tiltedev.springmvc.filter.DevGatewayHeadersFilter;
 import com.tiltedev.springmvc.filter.GatewayAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults;
 import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager;
@@ -25,14 +26,18 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain securityFilterChain(
-      HttpSecurity http, GatewayAuthenticationFilter gatewayAuthenticationFilter) throws Exception {
+      HttpSecurity http,
+      GatewayAuthenticationFilter gatewayAuthenticationFilter,
+      ObjectProvider<DevGatewayHeadersFilter> devGatewayHeadersFilter)
+      throws Exception {
+    http.addFilterBefore(gatewayAuthenticationFilter, AnonymousAuthenticationFilter.class);
+    devGatewayHeadersFilter.ifAvailable(
+        f -> http.addFilterBefore(f, GatewayAuthenticationFilter.class));
     return http.csrf(
-            AbstractHttpConfigurer
-                ::disable) // stateless API - no session cookies, so no CSRF surface
-        .httpBasic(AbstractHttpConfigurer::disable)
-        .formLogin(AbstractHttpConfigurer::disable)
+            csrf -> csrf.disable()) // stateless API - no session cookies, so no CSRF surface
+        .httpBasic(httpBasic -> httpBasic.disable())
+        .formLogin(formLogin -> formLogin.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .addFilterBefore(gatewayAuthenticationFilter, AnonymousAuthenticationFilter.class)
         .exceptionHandling(
             e ->
                 e.authenticationEntryPoint(

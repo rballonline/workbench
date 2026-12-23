@@ -1,5 +1,6 @@
 package com.tiltedev.springmvc.security;
 
+import static com.tiltedev.springmvc.support.GatewayUsers.asUser;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -17,7 +18,7 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void userIdHeaderAuthenticatesTheRequest() throws Exception {
-    mvc.perform(get("/api/me").header("X-User-Id", "bob"))
+    mvc.perform(get("/api/me").with(asUser("bob", "VIEWER")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value("bob"));
   }
@@ -29,12 +30,12 @@ class GatewayHeaderIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void unknownUserInHeaderIs401() throws Exception {
-    mvc.perform(get("/api/me").header("X-User-Id", "mallory")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/me").with(asUser("mallory"))).andExpect(status().isUnauthorized());
   }
 
   @Test
   void headerCannotGrantMorePermissionsThanTheDatabase() throws Exception {
-    mvc.perform(get("/api/admin/users").header("X-User-Id", "bob").header("X-Roles", "[\"ADMIN\"]"))
+    mvc.perform(get("/api/admin/users").with(asUser("bob", "ADMIN")))
         .andExpect(status().isForbidden());
   }
 }
